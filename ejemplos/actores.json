@@ -1,0 +1,47 @@
+{
+  "formato": "testigo-actores/1",
+  "nota": "Datos inventados, firmados con claves de juguete. No usar para nada real.",
+  "toleranciaPorMil": 5,
+  "conversiones": [
+    {
+      "de": "cafe_cereza",
+      "a": "cafe_pergamino",
+      "maximoPorMil": 200
+    }
+  ],
+  "actores": [
+    {
+      "id": "finca-a",
+      "nombre": "Finca de ejemplo",
+      "claves": [
+        {
+          "publica": "d71d925da06d1e122ec7537473154ba4e6f82fb9c5226a4f7d86afd010e4a75b",
+          "desde": "2026-01-01T00:00:00-05:00",
+          "hasta": "2027-12-31T23:59:59-05:00"
+        }
+      ]
+    },
+    {
+      "id": "acopio-b",
+      "nombre": "Acopio de ejemplo",
+      "claves": [
+        {
+          "publica": "d5ee3ab714d651b3e3115f87637d9d287eb7164561264f57d0c10459351c7de9",
+          "desde": "2026-01-01T00:00:00-05:00",
+          "hasta": "2027-12-31T23:59:59-05:00"
+        }
+      ]
+    },
+    {
+      "id": "exportadora-c",
+      "nombre": "Exportadora de ejemplo",
+      "claves": [
+        {
+          "publica": "3594c77deff88077adca22a7e0fa94a72a86431b70e3f07a70aeeecb0ce302b3",
+          "desde": "2026-01-01T00:00:00-05:00",
+          "hasta": "2027-12-31T23:59:59-05:00"
+        }
+      ]
+    }
+  ]
+}
