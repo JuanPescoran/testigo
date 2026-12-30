@@ -216,6 +216,7 @@ export function leerRegistro(entrada: string | Uint8Array): Registro {
   if (c.formato !== 'testigo-raiz/1') falla(donde, 'formato', c.formato, 'debe decir "testigo-raiz/1"');
   const eventos = entero(c, 'eventos', donde, 0, MAX_EVENTOS);
   const raiz = cumple(c, 'raiz', donde, HEX64, 'van 64 caracteres hexadecimales en minúscula');
+  if (eventos === 0 && raiz !== raizMerkle([])) falla(donde, 'raiz', raiz, 'no es la raíz de cero eventos; recupera el archivo original');
   if (c.hojas === undefined) return { eventos, raiz };
   const hojas = lista(c, 'hojas', donde, MAX_EVENTOS).map((h) =>
     typeof h === 'string' && HEX64.test(h) ? h : falla(donde, 'hojas', h, 'cada hoja son 64 caracteres hexadecimales'),

@@ -115,7 +115,11 @@ function revisarFirmas(eventos: readonly Evento[], receptor: Receptor, anotar: A
 }
 
 function compararRaiz(hojas: string[], guardada: Registro | undefined, anotar: Anotar): void {
-  if (!guardada || guardada.eventos === 0) {
+  if (guardada?.eventos === 0) {
+    anotar('AVISO', 'raiz_vacia', null, 'la raíz guardada es de cero eventos: no sirve para comparar', 'Recupera la raíz de un historial que sí hayas recibido.');
+    return;
+  }
+  if (!guardada) {
     anotar('AVISO', 'sin_raiz', null, 'no hay raíz de una vez anterior con qué comparar', 'Guarda la raíz de este historial y úsala la próxima vez.');
     return;
   }

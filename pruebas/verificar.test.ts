@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { generar } from '../scripts/ejemplos.ts';
 import { claveUtilizable, clavePublica, firmarBytes, firmaValida } from '../src/nucleo/firma.ts';
 import { canonico, ErrorDeEntrada, leerJson, type Valor } from '../src/nucleo/json.ts';
+import { raizMerkle } from '../src/nucleo/merkle.ts';
 import { registroDe, verificar } from '../src/nucleo/verificar.ts';
 import { ACTORES, AHORA, cosecha, ejemplo, firmar, historialDe, paso, receptor, reglas, revisar } from './ayudas.ts';
 
@@ -108,6 +109,18 @@ describe('manipulación', () => {
       const informe = verificar({ historial: historialDe(pasos), actores: receptor(), ahora: AHORA, raizGuardada: antes });
       expect(informe.hallazgos, `${n}`).toEqual([]);
     }
+  });
+});
+
+describe('raíz guardada de cero eventos', () => {
+  const vacia = JSON.stringify({ formato: 'testigo-raiz/1', eventos: 0, raiz: raizMerkle([]) });
+  it('no sirve como referencia y se avisa', () => {
+    const informe = verificar({ historial: ejemplo('historia-reescrita.json'), actores: ejemplo('actores.json'), ahora: AHORA, raizGuardada: vacia });
+    expect(informe.hallazgos.find((h) => h.regla === 'raiz_vacia')).toMatchObject({ severidad: 'AVISO', dato: expect.stringMatching(/cero eventos/) });
+  });
+  it('con una raíz que no es la del árbol vacío, el archivo está mal', () => {
+    const falsa = JSON.stringify({ formato: 'testigo-raiz/1', eventos: 0, raiz: 'ab'.repeat(32) });
+    expect(() => verificar({ historial: historialDe([]), actores: receptor(), ahora: AHORA, raizGuardada: falsa })).toThrow(/raiz/);
   });
 });
 

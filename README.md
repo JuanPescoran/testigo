@@ -86,6 +86,7 @@ Tú decides en quién confías con tu archivo de actores y guardas tu propia ra�
 - Dos pesadas al alza, cada una dentro de tu tolerancia, pueden pasarla sumadas: sale REVISAR aunque nadie mienta. La propiedad que se prueba es que, si cada pesada cae a no más de 0,4 tolerancias del peso real, el historial sale ACEPTAR.
 - Testigo no sabe si lo anotado pasó de verdad. Un firmante puede mentir dentro de los márgenes, o declarar una cosecha que no existió.
 - La primera vez que recibes a alguien no hay raíz con qué comparar: un historial recortado o reescrito entero pasa.
+- Una raíz guardada de cero eventos no sirve de referencia y se avisa.
 - Sin una raíz guardada no se nota que quitaron los últimos eventos.
 - Quien lleva el historial puede mostrar uno distinto a cada persona. Solo se nota si comparan raíces.
 - Cualquier actor de tu archivo puede firmar cualquier tipo de evento y usar lotes que creó otro.

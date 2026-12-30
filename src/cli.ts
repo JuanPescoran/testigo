@@ -99,6 +99,7 @@ function ejecutar(argumentos: string[]): number {
     console.log(`${registro.eventos} eventos · raíz ${registro.raiz}`);
     if (o.desde) return compararCon(leerRegistro(leer(o.desde)), registro);
     if (o.salida) {
+      if (registro.eventos === 0) throw new ErrorDeEntrada('el historial no tiene eventos: no hay raíz que guardar');
       escribirNuevo(o.salida, escribirRegistro(registro));
       console.log(`Guardada en ${o.salida}. Esto no revisa firmas ni reglas: para eso usa "verificar".`);
     }
@@ -127,6 +128,10 @@ function ejecutar(argumentos: string[]): number {
 }
 
 function compararCon(antes: Registro, ahora: Registro): number {
+  if (antes.eventos === 0) {
+    console.log('La raíz guardada es de cero eventos: no sirve para comparar.');
+    return 2;
+  }
   const hojas = ahora.hojas!;
   const prueba = antes.eventos <= hojas.length ? pruebaConsistencia(antes.eventos, hojas) : null;
   const sigue = prueba !== null && verificaConsistencia(antes.eventos, antes.raiz, hojas.length, raizMerkle(hojas), prueba);

@@ -76,6 +76,14 @@ describe('testigo por línea de comandos', () => {
     expect(readFileSync(en('tope.json'), 'utf8')).toBe(original);
   }, 120_000);
 
+  it('no compara ni guarda una raíz de cero eventos', () => {
+    writeFileSync(en('vacio.json'), '{"formato":"testigo/1","eventos":[]}');
+    expect(testigo('raiz', en('vacio.json'), '--salida', en('cero.json')).status).toBe(2);
+    writeFileSync(en('cero.json'), JSON.stringify({ formato: 'testigo-raiz/1', eventos: 0, raiz: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855' }));
+    const r = testigo('raiz', ejemplo('bueno.json'), '--desde', en('cero.json'));
+    expect([r.status, r.stdout]).toEqual([2, expect.stringMatching(/cero eventos/)]);
+  });
+
   it('los errores dicen qué falta, sin volcar la pila', () => {
     writeFileSync(en('enorme.json'), ' '.repeat(5_000_001));
     for (const [args, motivo] of [
