@@ -1,5 +1,7 @@
 # Testigo
 
+[![CI](https://github.com/JuanPescoran/testigo/actions/workflows/ci.yml/badge.svg)](https://github.com/JuanPescoran/testigo/actions/workflows/ci.yml)
+
 Testigo revisa el historial de un lote (café, cacao, palta) y dice qué evento falla y por qué, para el acopiador o exportador pequeño que tiene que aceptarlo o rechazarlo. El archivo se revisa en tu equipo y no se sube a ningún lado.
 
 ![Testigo con un lote en regla: la luz sube de cinco hojas hasta un ojo abierto](docs/captura.png)
