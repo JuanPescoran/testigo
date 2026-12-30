@@ -109,6 +109,11 @@ describe('historiales honestos', () => {
     expect([informe.resultado, reglas(informe)]).toEqual(['ACEPTAR', []]);
   });
 
+  it('una pesada a la baja compensa la anterior al alza', () => {
+    const informe = revisar([inicio, ...viaje('A', 100_000, 'R', 100_400), ...viaje('R', 100_400, 'S', 99_998), ...viaje('S', 99_998, 'T', 100_400)]);
+    expect([informe.resultado, reglas(informe)]).toEqual(['ACEPTAR', []]);
+  });
+
   it('dos pesadas al alza que pasan la tolerancia se revisan aunque haya merma en medio', () => {
     const informe = revisar([
       inicio, ...viaje('A', 100_000, 'R', 100_400),
