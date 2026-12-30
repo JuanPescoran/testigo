@@ -13,7 +13,8 @@
 | La raíz guardada puede llevar las hojas | Con solo la raíz se sabe que algo cambió; con las hojas, cuál evento | Guardar el historial entero |
 | Una recepción declara todo lo despachado | Si no, la merma se esconde dejando saldo en camino | Recepciones parciales |
 | Lo que sube o libera producto en una corrección sale como REVISAR | Es la forma de fabricar saldo después | Aceptar toda corrección firmada |
-| Se guarda el excedente de peso entre recepciones | Varios tramos dentro de la tolerancia suman peso de la nada | Mirar cada recepción sola |
+| Se guarda el excedente de peso entre recepciones; la merma lo reduce en la misma proporción | Varios tramos dentro de la tolerancia suman peso de la nada, y secar 100 kg no convierte 100 g de más en cereza en 100 g de más en pergamino | Mirar cada recepción sola; que la merma borre primero el excedente |
+| No se sigue al revisor en que +0,4 %, merma y +0,3 % deba salir ACEPTAR | La ganancia en proporción es 0,7 %, sobre una tolerancia de 0,5 %. Que lo recibido pese menos que lo cosechado no lo explica: la merma ya quedó declarada | Comparar solo contra el peso de la cosecha |
 | La CLI corre TypeScript directo en Node 22.18 | Una pieza menos | `tsx` o un paso de compilación |
 | Vite, React, Vitest, fast-check, TypeScript | Estructura común del proyecto; React solo en la pantalla | — |
 

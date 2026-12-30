@@ -61,7 +61,7 @@ Si guardaste la raíz cuando había tres eventos, el historial de cinco tiene qu
 | Que nada salga antes de entrar ni se use dos veces | RECHAZAR |
 | Que las salidas no pesen más que las entradas | RECHAZAR |
 | Rendimiento de cada transformación | RECHAZAR; REVISAR si no declaraste la conversión |
-| Recepción contra despacho, con tu tolerancia | RECHAZAR; REVISAR si el excedente se acumula |
+| Recepción contra despacho, con tu tolerancia | RECHAZAR; REVISAR si el peso ganado desde la cosecha pasa la tolerancia (la merma posterior lo reduce en la misma proporción) |
 | Correcciones: mismo actor y evento anterior | RECHAZAR; REVISAR si dejan más producto para usar |
 | Fechas fuera de orden, futuras, o cosecha de un producto procesado | REVISAR |
 | Raíz que guardaste | RECHAZAR |
@@ -77,11 +77,13 @@ Tú decides en quién confías con tu archivo de actores y guardas tu propia ra�
 - Raíces del árbol para 0 a 8 hojas, contra los datos de prueba de [transparency-dev/merkle](https://github.com/transparency-dev/merkle/blob/main/testonly/constants.go).
 - Firmas contra los vectores 1 a 3 de [RFC 8032, sección 7.1](https://www.rfc-editor.org/rfc/rfc8032.txt).
 - Inclusión y consistencia según [RFC 9162](https://www.rfc-editor.org/rfc/rfc9162.txt), para todo tamaño de 1 a 64.
+- Historiales honestos al azar (cosechas, viajes, secado, trilla, partición y mezcla) siempre dan ACEPTAR.
 - Con entradas al azar (fast-check): cambiar un byte de un evento, quitar un evento y darle basura al verificador.
 - Los siete ejemplos dan el resultado anunciado y la línea de comandos sale con el código correcto.
 
 ## Límites
 
+- Dos pesadas al alza, cada una dentro de tu tolerancia, pueden pasarla sumadas: sale REVISAR aunque nadie mienta. La propiedad que se prueba es que, si cada pesada cae a no más de 0,4 tolerancias del peso real, el historial sale ACEPTAR.
 - Testigo no sabe si lo anotado pasó de verdad. Un firmante puede mentir dentro de los márgenes, o declarar una cosecha que no existió.
 - La primera vez que recibes a alguien no hay raíz con qué comparar: un historial recortado o reescrito entero pasa.
 - Sin una raíz guardada no se nota que quitaron los últimos eventos.

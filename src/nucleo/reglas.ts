@@ -134,13 +134,14 @@ export function aplicarReglas(eventos: readonly Evento[], receptor: Receptor, ah
       }
       exceso = Math.max(0, exceso + sale - entra);
       const dentro = Math.abs(sale - entra) * 1000 <= entra * receptor.toleranciaPorMil;
-      if (dentro && exceso * 1000 > sale * receptor.toleranciaPorMil) {
-        anotar('REVISAR', 'excedente_acumulado', i, `entre varias recepciones el peso creció ${Math.round(exceso)} g sin origen`, 'Revisa las balanzas de los tramos anteriores.');
+      if (dentro && exceso * 1000 > sale * receptor.toleranciaPorMil + 0.001) {
+        anotar('REVISAR', 'excedente_acumulado', i, `sumando las recepciones desde la cosecha, este lote trae ${Math.round(exceso)} g sin origen`, 'Revisa las balanzas de los tramos anteriores.');
       }
     } else if (e.tipo !== 'COSECHA' && sale > entra) {
       rechazar('suma', `salen ${sale} g y entraron ${entra} g`, 'Las salidas no pueden pesar más que las entradas.');
     }
 
+    const base = e.tipo === 'RECEPCION' ? sale : Math.max(entra, sale);
     for (const { lote, gramos } of v.salidas) {
       if (existentes.has(lote)) {
         rechazar('lote_repetido', `el lote "${lote}" ya existía`, 'Cada salida lleva un código de lote nuevo.');
@@ -148,7 +149,7 @@ export function aplicarReglas(eventos: readonly Evento[], receptor: Receptor, ah
       }
       existentes.set(lote, {
         saldo: gramos, producto, nace: t, enTransito: e.tipo === 'DESPACHO',
-        exceso: sale > 0 ? Math.min(gramos, (exceso * gramos) / sale) : 0,
+        exceso: base > 0 ? Math.min(gramos, (exceso * gramos) / base) : 0,
       });
     }
   });
