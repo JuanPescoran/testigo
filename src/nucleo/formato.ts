@@ -38,11 +38,12 @@ const HEX128 = /^[0-9a-f]{128}$/;
 const FECHA = /^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)(?::(\d\d)(?:\.\d{1,3})?)?(?:Z|[+-](\d\d):(\d\d))$/;
 
 function mostrar(valor: unknown): string {
-  return valor === undefined ? 'nada' : limpio(JSON.stringify(valor) ?? String(valor));
+  return limpio(JSON.stringify(valor));
 }
 
 function falla(donde: string, campo: string, valor: unknown, como: string): never {
-  throw new ErrorDeEntrada(`${donde}: "${campo}" tiene ${mostrar(valor)}; ${como}`);
+  const que = valor === undefined ? `falta "${campo}"` : `"${campo}" tiene ${mostrar(valor)}`;
+  throw new ErrorDeEntrada(`${donde}: ${que}; ${como}`);
 }
 
 function objeto(valor: unknown, donde: string, permitidos: readonly string[]): Campos {
@@ -185,7 +186,7 @@ export function leerReceptor(entrada: string | Uint8Array): Receptor {
       duenos.set(publica, id);
       const desde = fecha(q, 'desde', sitio);
       const hasta = q.hasta === undefined ? Infinity : fecha(q, 'hasta', sitio);
-      if (hasta < desde) falla(sitio, 'hasta', q.hasta, 'va antes que "desde"');
+      if (hasta < desde) falla(sitio, 'hasta', q.hasta, 'es anterior a "desde"; corrige una de las dos');
       return { publica, desde, hasta };
     });
     actores.set(id, { id, claves, ...(o.nombre !== undefined && { nombre: libre(o, 'nombre', sitio) }) });

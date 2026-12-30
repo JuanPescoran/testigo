@@ -91,7 +91,7 @@ export function aplicarReglas(eventos: readonly Evento[], receptor: Receptor, ah
         continue;
       }
       if (l.producto) productos.add(l.producto);
-      if (t < l.nace) rechazar('fecha_lote', `usa "${lote}" con fecha anterior a la de su creación`, 'Corrige la fecha con un evento firmado.');
+      if (t < l.nace) rechazar('fecha_lote', `usa "${lote}" con fecha anterior a la de su creación`, 'Pregunta cuál de las dos fechas está mal.');
       if (gramos > l.saldo) {
         rechazar('lote_gastado', `saca ${gramos} g de "${lote}" y solo quedan ${l.saldo} g`, 'Ese producto ya se usó o nunca existió: pide la explicación.');
       }
@@ -133,7 +133,8 @@ export function aplicarReglas(eventos: readonly Evento[], receptor: Receptor, ah
         rechazar('recepcion_tolerancia', `llegaron ${sale} g y se despacharon ${entra} g; la tolerancia es ${receptor.toleranciaPorMil} por mil`, 'Vuelve a pesar y revisa el transporte.');
       }
       exceso = Math.max(0, exceso + sale - entra);
-      if (exceso * 1000 > sale * receptor.toleranciaPorMil) {
+      const dentro = Math.abs(sale - entra) * 1000 <= entra * receptor.toleranciaPorMil;
+      if (dentro && exceso * 1000 > sale * receptor.toleranciaPorMil) {
         anotar('REVISAR', 'excedente_acumulado', i, `entre varias recepciones el peso creció ${Math.round(exceso)} g sin origen`, 'Revisa las balanzas de los tramos anteriores.');
       }
     } else if (e.tipo !== 'COSECHA' && sale > entra) {

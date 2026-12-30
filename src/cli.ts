@@ -40,7 +40,8 @@ function pedir(valor: string | undefined, que: string): string {
 }
 
 function mostrar(informe: Informe): string {
-  const lineas = [`${informe.resultado} · ${informe.eventos.length} eventos`];
+  const n = informe.eventos.length;
+  const lineas = [n > 0 ? `${informe.resultado} · ${n} eventos` : informe.resultado];
   if (informe.raiz) lineas.push(`raíz ${informe.raiz}`);
   for (const h of informe.hallazgos) {
     const donde = h.posicion === null ? 'historial' : `evento ${h.posicion + 1}${h.evento ? ` (${h.evento})` : ''}`;
