@@ -1,6 +1,6 @@
 import { clavePublica, firmarBytes } from './firma.ts';
 import { leerEvento, leerHistorial, mensajeAFirmar } from './formato.ts';
-import { ErrorDeEntrada, leerJson, type Objeto } from './json.ts';
+import { ErrorDeEntrada, leerJson, MAX_BYTES, type Objeto } from './json.ts';
 
 export type ClavePrivada = { actor: string; secreta: string; publica: string };
 
@@ -30,5 +30,10 @@ export function firmarHistorial(historial: string | Uint8Array, clave: ClavePriv
     firmados++;
     return { ...evento, firma: firmarBytes(clave.secreta, mensajeAFirmar(evento)) };
   });
-  return { texto: `${JSON.stringify({ ...crudo, eventos }, null, 2)}\n`, firmados, faltan };
+  const completo = { ...crudo, eventos };
+  const cabe = (t: string) => new TextEncoder().encode(t).length <= MAX_BYTES;
+  const sangrado = `${JSON.stringify(completo, null, 2)}\n`;
+  const texto = cabe(sangrado) ? sangrado : JSON.stringify(completo);
+  if (!cabe(texto)) throw new ErrorDeEntrada('el historial firmado pasaría de 5 MB y no se podría leer; divídelo antes de firmar');
+  return { texto, firmados, faltan };
 }

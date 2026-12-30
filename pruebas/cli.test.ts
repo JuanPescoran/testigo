@@ -57,6 +57,25 @@ describe('testigo por línea de comandos', () => {
     expect(testigo('raiz', ejemplo('historia-reescrita.json'), '--desde', ejemplo('raiz-guardada.json')).status).toBe(2);
   });
 
+  it('firmar no deja un historial que luego no puede leer', () => {
+    testigo('clave', '--actor', 'acopio', '--salida', en('acopio.clave'));
+    const lote = (n: number) => `LOTE-CAFE-COOPERATIVA-SAN-IGNACIO-${String(n).padStart(6, '0')}`;
+    const eventos = (n: number) => Array.from({ length: n }, (_, i) => ({
+      id: `evento-2026-${i}`, tipo: 'ACOPIO', fecha: '2026-03-01T00:00:00-05:00', actor: 'acopio',
+      entradas: [{ lote: lote(i), gramos: 100000 }], salidas: [{ lote: lote(i + 1), gramos: 100000 }],
+    }));
+    writeFileSync(en('largo.json'), JSON.stringify({ formato: 'testigo/1', eventos: eventos(9000) }));
+    expect(testigo('firmar', en('largo.json'), '--clave', en('acopio.clave')).status).toBe(0);
+    expect(testigo('raiz', en('largo.json')).status).toBe(0);
+
+    const original = JSON.stringify({ formato: 'testigo/1', eventos: eventos(10000).map((e) => ({ ...e, salidas: [...e.salidas, { lote: `${e.id}-resto`, gramos: 1 }, { lote: `${e.id}-merma`, gramos: 1 }, { lote: `${e.id}-muestra`, gramos: 1 }] })) });
+    expect(original.length).toBeLessThan(5_000_000);
+    writeFileSync(en('tope.json'), original);
+    const r = testigo('firmar', en('tope.json'), '--clave', en('acopio.clave'));
+    expect([r.status, r.stderr]).toEqual([2, expect.stringMatching(/5 MB/)]);
+    expect(readFileSync(en('tope.json'), 'utf8')).toBe(original);
+  }, 120_000);
+
   it('los errores dicen qué falta, sin volcar la pila', () => {
     writeFileSync(en('enorme.json'), ' '.repeat(5_000_001));
     for (const [args, motivo] of [
