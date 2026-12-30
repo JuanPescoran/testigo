@@ -15,7 +15,7 @@ it('cambiar un solo carácter de cualquier evento nunca sale ACEPTAR', () => {
   const pasaron: string[] = [];
   for (let i = 0; i < 300; i++) {
     let p = inicio + azar(texto.length - inicio);
-    while (!/[0-9a-zA-Z]/.test(texto[p])) p = inicio + azar(texto.length - inicio);
+    while (!/[0-9a-zA-Z]/.test(texto.charAt(p))) p = inicio + azar(texto.length - inicio);
     const otro = texto[p] === '7' ? '3' : '7';
     const alterado = texto.slice(0, p) + otro + texto.slice(p + 1);
     if (verificar({ ...base, historial: alterado }).resultado === 'ACEPTAR') pasaron.push(texto.slice(p - 20, p + 5));
