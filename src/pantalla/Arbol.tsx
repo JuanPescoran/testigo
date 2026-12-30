@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import type { Informe, Nodo } from '../nucleo/indice.ts';
 import { peor, recortar, type Estado, type Vista } from './arbol.ts';
 import { dibujoDeHoja } from './hoja.ts';
-import { CORTO, ESTADO, NOMBRE, numero } from './textos.ts';
+import { CORTO, ESTADO, MARCA, NOMBRE, numero } from './textos.ts';
 
 type Props = {
   informe: Informe;
@@ -92,7 +92,8 @@ export function Arbol({ informe, nodo, elegida, alElegir }: Props) {
               <button key={`r${i}-${cuantos}`} type="button" className={`hoja racimo ${p.estado}`} style={estilo} onClick={() => acercar(p.nodo)}
                 aria-label={`Racimo de los eventos ${i + 1} a ${p.nodo.hasta}, ${ESTADO[p.estado]}. Acercar`}>
                 <span className="cuerpo">{hoja}{hoja}{hoja}</span>
-                <span className="rotulo">{numero(cuantos)}</span>
+                <Signo estado={p.estado} />
+              <span className="rotulo">{numero(cuantos)}</span>
               </button>
             );
           }
@@ -100,6 +101,7 @@ export function Arbol({ informe, nodo, elegida, alElegir }: Props) {
             <button key={i} type="button" className={`hoja ${p.estado}${elegida === i ? ' elegida' : ''}`} style={estilo} onClick={() => alElegir(i)}
               aria-pressed={elegida === i} aria-label={`Evento ${i + 1}, ${e ? NOMBRE[e.tipo] : ''}, ${ESTADO[p.estado]}`}>
               <span className="cuerpo">{hoja}</span>
+              <Signo estado={p.estado} />
               <span className="rotulo"><b>{i + 1}</b>{paso >= 46 && e && <small>{CORTO[e.tipo]}</small>}</span>
             </button>
           );
@@ -114,6 +116,10 @@ export function Arbol({ informe, nodo, elegida, alElegir }: Props) {
       {zoom && <button type="button" className="boton chico volver" onClick={() => acercar(null)}>Ver todo el árbol</button>}
     </div>
   );
+}
+
+function Signo({ estado }: { estado: Estado }) {
+  return estado === 'bien' ? null : <span className={`signo ${estado}`} aria-hidden="true">{MARCA[estado].signo}</span>;
 }
 
 function Rama({ d, grosor, estado, nivel, corte }: { d: string; grosor: number; estado: Estado; nivel: number; corte: number[] | null }) {

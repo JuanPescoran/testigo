@@ -22,3 +22,17 @@ export function cambiarGramos(historial: Uint8Array, evento: number, campo: 'ent
   copia.eventos[evento]![campo][linea]!.gramos += delta;
   return new TextEncoder().encode(JSON.stringify(copia));
 }
+
+/** La casilla elegida manda, salvo que el archivo diga claramente que es otra cosa. */
+export function papelFinal(datos: Uint8Array, casilla: Papel | undefined): Papel {
+  const dice = papelDe(datos);
+  return dice === 'historial' ? (casilla ?? dice) : dice;
+}
+
+/** Qué archivo obligatorio falta, dicho para la persona; null si ya están los dos. */
+export function queFalta(tiene: Partial<Record<Papel, Archivo>>): string | null {
+  if (!tiene.historial && !tiene.actores) return 'Son dos archivos: el historial del lote y tu archivo de actores.';
+  if (!tiene.actores) return 'Falta tu archivo de actores: sin ella no se sabe quién firmó. La armas tú con las claves que te dio cada actor.';
+  if (!tiene.historial) return 'Falta el historial del lote: es el archivo que te manda quien vende.';
+  return null;
+}

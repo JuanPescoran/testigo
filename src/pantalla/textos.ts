@@ -28,3 +28,10 @@ export const titulo = (regla: string) => REGLAS[regla] ?? regla.replaceAll('_', 
 
 export const fecha = (e: Evento) => fechaCorta(e.fecha);
 export const huella = (h: string | null | undefined) => (h ? `${h.slice(0, 8)}…${h.slice(-6)}` : '—');
+
+export const MARCA = {
+  bien: { signo: '✓', palabra: 'En regla' },
+  AVISO: { signo: 'i', palabra: 'Aviso' },
+  REVISAR: { signo: '?', palabra: 'Revisar' },
+  RECHAZAR: { signo: '✕', palabra: 'Falla' },
+} as const;

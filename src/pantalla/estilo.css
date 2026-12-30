@@ -74,6 +74,13 @@ h1 { font-size: 1.7rem; font-weight: 760; text-align: center; max-width: 18ch; j
 .ojo.abierto .iris { animation: abrir .5s 2s ease-out backwards; }
 @keyframes abrir { from { transform: scaleY(.05); } }
 
+.signo { position: absolute; top: calc(var(--lado) * .55); left: 50%; translate: -50% -50%; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; border: 2px solid #fff; background: #04110c; color: #fff; font-weight: 800; font-size: .85rem; pointer-events: none; }
+.signo.REVISAR { border-radius: 6px; }
+.signo.AVISO { width: 20px; height: 20px; border-width: 1px; }
+.avisos { font-size: .85rem; color: var(--aviso); }
+.avisos span { display: inline-block; width: 1.3em; text-align: center; border: 1px solid; border-radius: 50%; }
+.lista em { font-style: normal; font-size: .8rem; font-weight: 700; }
+.lista b { margin-right: auto; }
 .volver { position: absolute; top: 4px; right: 4px; }
 .soltar { position: absolute; inset: 0; display: grid; place-content: center; border: 3px dashed var(--luz); border-radius: 24px; background: #04110ce6; font-weight: 700; }
 .cargando { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 12px; padding: 16px; text-align: center; background: #04110cf2; border-radius: 20px; }
@@ -141,7 +148,7 @@ main:has(.ficha) { padding-bottom: 46svh; }
 .hallazgos li.RECHAZAR { border-color: var(--mal); } .hallazgos li.REVISAR { border-color: var(--duda); }
 .hallazgos h3 { font-size: 1.02rem; } .hallazgos h3 span { font-size: .75rem; color: var(--suave); font-weight: 600; }
 .lista button { width: 100%; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; text-align: left; min-height: 48px; padding: 10px 14px; background: #0a2117; border: 0; border-left: 5px solid var(--luz); border-radius: 4px 14px 4px 14px; cursor: pointer; }
-.lista .RECHAZAR button { border-color: var(--mal); } .lista .REVISAR button { border-color: var(--duda); } .lista .AVISO button { border-color: var(--aviso); }
+.lista .RECHAZAR button { border-color: var(--mal); border-left-width: 10px; } .lista .REVISAR button { border-color: var(--duda); } .lista .AVISO button { border-color: var(--aviso); }
 .lista span { color: var(--suave); font-size: .85rem; overflow-wrap: anywhere; }
 
 @media (min-width: 900px) {

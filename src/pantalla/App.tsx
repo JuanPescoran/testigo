@@ -3,8 +3,8 @@ import { escribirRegistro, type Informe, type Nodo } from '../nucleo/indice.ts';
 import { limpio } from '../nucleo/json.ts';
 import indice from '../../ejemplos/indice.json' with { type: 'json' };
 import { Arbol, estadosDe, Ojo } from './Arbol.tsx';
-import { cambiarGramos, motivoDeRechazo, papelDe, type Archivo, type Papel } from './archivos.ts';
-import { fecha, frase, huella, NOMBRE, numero, peso, titulo } from './textos.ts';
+import { cambiarGramos, motivoDeRechazo, papelFinal, queFalta, type Archivo, type Papel } from './archivos.ts';
+import { fecha, frase, huella, MARCA, NOMBRE, numero, peso, titulo } from './textos.ts';
 import type { Pedido, Respuesta } from './trabajador.ts';
 
 const crudos = import.meta.glob('../../ejemplos/*.json', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
@@ -15,8 +15,8 @@ type Resultado = { informe: Informe; nodo: Nodo | null; pedido: Mios; ejemplo: s
 type Prueba = { antes: Resultado; posicion: number };
 
 const PAPELES: [Papel, string, string][] = [
-  ['historial', 'Historial del lote', 'Te lo manda quien vende'],
-  ['actores', 'Tu archivo de actores', 'En quién confías y cuánto rinde'],
+  ['historial', 'Historial del lote', 'El archivo que te manda quien vende'],
+  ['actores', 'Tu archivo de actores', 'Tu lista: en quién confías. La armas tú'],
   ['raiz', 'Raíz que guardaste', 'Opcional: de la vez anterior'],
 ];
 const VEREDICTO = {
@@ -52,7 +52,10 @@ export function App() {
     w.onmessage = ({ data }: MessageEvent<Respuesta>) => {
       if (data.tipo === 'avance') return avanzar(data);
       cancelar();
-      if (data.tipo === 'error') return fallar(data.mensaje);
+      if (data.tipo === 'error') {
+        if (nombreEjemplo === null) vaciar(true);
+        return fallar(data.mensaje);
+      }
       mostrar({ informe: data.informe, nodo: data.nodo, pedido, ejemplo: nombreEjemplo });
       probar(ensayo);
       elegir(ensayo?.posicion ?? null);
@@ -89,7 +92,7 @@ export function App() {
       } catch {
         return fallar(`No se pudo leer ${limpio(f.name)}. Comprueba que sea un archivo y vuelve a elegirlo.`);
       }
-      nuevos[papel ?? papelDe(datos)] = { nombre: f.name, datos };
+      nuevos[papelFinal(datos, papel)] = { nombre: f.name, datos };
     }
     guardarMios(nuevos);
     if (nuevos.historial && nuevos.actores) revisar(nuevos, null);
@@ -131,7 +134,8 @@ export function App() {
 
   const informe = vacio ? null : (actual?.informe ?? null);
   const grave = informe?.hallazgos.find((h) => h.severidad !== 'AVISO');
-  const origen = actual?.ejemplo ? 'Ejemplo inventado' : limpio(actual?.pedido.historial?.nombre ?? '');
+  const origen = actual?.ejemplo ? 'Ejemplo inventado' : Object.values(actual?.pedido ?? {}).map((a) => limpio(a.nombre)).join(' · ');
+  const avisos = informe?.hallazgos.filter((h) => h.severidad === 'AVISO') ?? [];
 
   return (
     <>
@@ -172,9 +176,10 @@ export function App() {
                     </p>
                   )}
                   {!grave && <p className="motivo">Las firmas, los pesos y el orden cuadran. Eso no prueba que lo anotado pasó.</p>}
+                  {avisos.length > 0 && <p className="avisos"><span aria-hidden="true">{MARCA.AVISO.signo}</span> Aviso: {avisos.map((h) => titulo(h.regla)).join(' · ')}.</p>}
                 </>
               )}
-              {!informe && <p className="motivo">Suelta el historial y tu archivo de actores: verás qué evento falla y por qué.</p>}
+              {!informe && <p className="motivo falta">{queFalta(mios) ?? 'Los dos archivos están listos.'}</p>}
             </div>
             <div className="acciones">
               {vacio ? (
@@ -266,7 +271,7 @@ function Vacio({ mios, recibir, repetir }: { mios: Mios; recibir: (f: File[], p?
       ))}
       {repetir && <button type="button" className="boton chico" onClick={repetir}>Revisar estos archivos</button>}
       <a className="molde" download="actores-de-ejemplo.json" href={`data:application/json,${encodeURIComponent(crudos['../../ejemplos/actores.json']!)}`}>
-        ¿Sin archivo de actores? Baja la forma de uno
+        ¿No tienes ese archivo? Baja un modelo
       </a>
     </div>
   );
@@ -355,7 +360,7 @@ function Detalle({ informe, ensayo, elegir }: { informe: Informe; ensayo: boolea
         <ul className="hallazgos">
           {informe.hallazgos.slice(0, tope).map((h, i) => (
             <li key={i} className={h.severidad}>
-              <h3>{h.posicion !== null ? `Evento ${h.posicion + 1} · ` : ''}{titulo(h.regla)} <span>{h.severidad}</span></h3>
+              <h3>{h.posicion !== null ? `Evento ${h.posicion + 1} · ` : ''}{titulo(h.regla)} <span><b aria-hidden="true">{MARCA[h.severidad].signo}</b> {MARCA[h.severidad].palabra}</span></h3>
               <p>{frase(h.dato)}.</p>
               <p>{h.queHacer}</p>
               {h.posicion !== null && informe.eventos[h.posicion] && <button type="button" className="boton chico" onClick={() => elegir(h.posicion!)}>Ver la hoja {h.posicion + 1}</button>}
@@ -371,7 +376,11 @@ function Detalle({ informe, ensayo, elegir }: { informe: Informe; ensayo: boolea
           <ol className="lista">
             {informe.eventos.slice(0, tope).map((e, i) => (
               <li key={i} className={estados.get(i) ?? 'bien'}>
-                <button type="button" onClick={() => elegir(i)}><b>{i + 1}. {NOMBRE[e.tipo]}</b><span>{e.actor} · {fecha(e)}</span></button>
+                <button type="button" onClick={() => elegir(i)}>
+                  <b>{i + 1}. {NOMBRE[e.tipo]}</b>
+                  <em><span aria-hidden="true">{MARCA[estados.get(i) ?? 'bien'].signo}</span> {MARCA[estados.get(i) ?? 'bien'].palabra}</em>
+                  <span>{e.actor} · {fecha(e)}</span>
+                </button>
               </li>
             ))}
           </ol>

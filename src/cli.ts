@@ -3,6 +3,7 @@ import { randomBytes } from 'node:crypto';
 import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { parseArgs } from 'node:util';
+import { numero } from './nucleo/escribir.ts';
 import { clavePublica } from './nucleo/firma.ts';
 import { escribirRegistro, leerRegistro, type Registro } from './nucleo/formato.ts';
 import { firmarHistorial, leerClave } from './nucleo/firmar.ts';
@@ -53,13 +54,13 @@ function enEspanol(error: Error & { code?: string }): string {
 
 function mostrar(informe: Informe): string {
   const n = informe.eventos.length;
-  const lineas = [n > 0 ? `${informe.resultado} · ${n} eventos` : informe.resultado];
+  const lineas = [n > 0 ? `${informe.resultado} · ${numero(n)} eventos` : informe.resultado];
   if (informe.raiz) lineas.push(`raíz ${informe.raiz}`);
   for (const h of informe.hallazgos) {
     const donde = h.posicion === null ? 'historial' : `evento ${h.posicion + 1}${h.evento ? ` (${h.evento})` : ''}`;
     lineas.push('', `[${h.severidad}] ${donde} · ${h.regla}`, `  ${h.dato}`, `  Qué hacer: ${h.queHacer}`);
   }
-  if (informe.omitidos > 0) lineas.push('', `Y ${informe.omitidos} hallazgos más que no se listan.`);
+  if (informe.omitidos > 0) lineas.push('', `Y ${numero(informe.omitidos)} hallazgos más que no se listan.`);
   return lineas.join('\n');
 }
 

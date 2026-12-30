@@ -15,16 +15,19 @@
 | Una recepción declara todo lo despachado | Si no, la merma se esconde dejando saldo en camino | Recepciones parciales |
 | Lo que sube o libera producto en una corrección sale como REVISAR | Es la forma de fabricar saldo después | Aceptar toda corrección firmada |
 | Se guarda el excedente de peso entre recepciones; la merma lo reduce en la misma proporción | Varios tramos dentro de la tolerancia suman peso de la nada, y secar 100 kg no convierte 100 g de más en cereza en 100 g de más en pergamino | Mirar cada recepción sola; que la merma borre primero el excedente |
-| No se sigue al revisor en que +0,4 %, merma y +0,3 % deba salir ACEPTAR | La ganancia en proporción es 0,7 %, sobre una tolerancia de 0,5 %. Que lo recibido pese menos que lo cosechado no lo explica: la merma ya quedó declarada | Comparar solo contra el peso de la cosecha |
+| No se sigue al revisor en que +0.4 %, merma y +0.3 % deba salir ACEPTAR | La ganancia en proporción es 0.7 %, sobre una tolerancia de 0.5 %. Que lo recibido pese menos que lo cosechado no lo explica: la merma ya quedó declarada | Comparar solo contra el peso de la cosecha |
 | La CLI corre TypeScript directo en Node 22.18 | Una pieza menos | `tsx` o un paso de compilación |
 | Vite, React, Vitest, fast-check, TypeScript | Estructura común del proyecto; React solo en la pantalla | — |
-| La página revisa en un Web Worker, con avance y cancelar | 10 000 firmas tardan varios segundos y la pantalla se congelaría | Revisar en el hilo de la pantalla |
+| La página revisa en un Web Worker, con avance y cancelar | 10,000 firmas tardan varios segundos y la pantalla se congelaría | Revisar en el hilo de la pantalla |
 | El núcleo acepta `avance(hechos, total)` | Para mostrar cuánto falta sin que el núcleo sepa de la pantalla | Una barra que no mide nada |
 | La raíz se dibuja arriba, como un ojo que se abre si todo pasa | El veredicto se ve sin leer (propuesta de Claude) | Raíz abajo, como un árbol real |
 | Las hojas se calculan en un lienzo | Relieve y brillo sin imágenes ni dependencias (propuesta de Claude) | SVG con degradado; Blender |
 | `@fontsource-variable/bricolage-grotesque` | La letra va dentro del repositorio, licencia OFL | Letra desde internet |
 | Política de contenido solo en la compilación | El servidor de desarrollo necesita scripts en línea | Permitir `unsafe-inline` |
 | El recorrido del navegador es un script de Python fuera de CI | Evita sumar un navegador a las dependencias y a CI | `@playwright/test` |
+| En pantalla y en los mensajes, pesos en kg desde 1 kg, con coma de miles y punto decimal; el archivo sigue en gramos | Así se escribe en el Perú; los gramos enteros evitan decimales en lo que se firma | Cambiar el formato a kg |
+| Los mensajes nombran el dato en palabras («el peso»), no el campo (`gramos`) | Los lee quien recibe, no quien programa | Citar el campo |
+| Cada severidad lleva signo y palabra además del color | Se tiene que leer en gris y sin distinguir rojo de verde | Solo color |
 
 ## Formatos
 

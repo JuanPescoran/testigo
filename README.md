@@ -18,7 +18,7 @@ npm run pruebas
 npm run dev
 ```
 
-El primero sale ACEPTAR y el segundo RECHAZAR. `npm run dev` abre la página: sueltas tu historial y tu archivo de actores (y la raíz, si la guardaste), y cada evento aparece como una hoja. Si todo pasa, la luz llega a la raíz y el ojo se abre; si algo falla, se corta en esa hoja. Puedes tocar una hoja y sumarle un gramo para ver cómo cambian la firma y la raíz. Los archivos de `ejemplos/` son inventados y están firmados con claves de juguete.
+El primero sale ACEPTAR y el segundo RECHAZAR. `npm run dev` abre la página: sueltas tus dos archivos, el historial que te mandan y tu archivo de actores (y la raíz, si la guardaste), y cada evento aparece como una hoja. Si falta uno de los dos, te dice cuál. Si todo pasa, la luz llega a la raíz y el ojo se abre; si algo falla, se corta en esa hoja. Puedes tocar una hoja y sumarle un gramo para ver cómo cambian la firma y la raíz. Los archivos de `ejemplos/` son inventados y están firmados con claves de juguete.
 
 Con tus propios datos:
 
@@ -35,11 +35,13 @@ La salida es 0 (ACEPTAR), 1 (REVISAR) o 2 (RECHAZAR o error).
 
 ## El cálculo del corazón
 
-**Rendimiento.** Tú declaras que de café cereza a pergamino sale como máximo 200 por mil (0,20). Este número es de ejemplo: pon el tuyo.
+**Rendimiento.** Tú declaras que de café cereza a pergamino sale como máximo el 20 % (0.20). Este número es de ejemplo: pon el tuyo.
 
-- Entran 100 000 g de cereza. El máximo es 100 000 × 200 / 1000 = 20 000 g.
-- Salen 19 000 g: pasa.
-- Salen 25 000 g: falla, hay 5 000 g sin origen.
+- Entran 100 kg de cereza. El máximo es 100 × 0.20 = 20 kg.
+- Salen 19 kg: pasa.
+- Salen 25 kg: falla, sobran 5 kg sin origen. El mensaje es «salen 25 kg de 100 kg; tu máximo es 20 kg».
+
+Dentro de los archivos los pesos van en gramos enteros y el rendimiento en por mil (200).
 
 **Árbol.** Cada evento es una hoja: `SHA-256(0x00 ‖ evento)`. Dos hojas se juntan en `SHA-256(0x01 ‖ izquierda ‖ derecha)` hasta quedar una sola raíz. Con cinco eventos:
 
@@ -83,7 +85,8 @@ Tú decides en quién confías con tu archivo de actores y guardas tu propia ra�
 - Historiales honestos al azar (cosechas, viajes, secado, trilla, partición y mezcla) siempre dan ACEPTAR.
 - Con entradas al azar (fast-check): cambiar un byte de un evento, quitar un evento y darle basura al verificador.
 - Los siete ejemplos dan el resultado anunciado y la línea de comandos sale con el código correcto.
-- En la página: el recorte de árboles grandes, el tamaño del archivo antes de leerlo y el cambio de un gramo.
+- En la página: el recorte de árboles grandes, el tamaño del archivo antes de leerlo, el cambio de un gramo, qué archivo falta y que cada severidad tenga signo y palabra, no solo color.
+- En un navegador (el recorrido de abajo): arrastrar y soltar, con uno, dos y tres archivos.
 
 El recorrido en un navegador a 360×640 y 1280×800 va aparte, porque instala un navegador y por eso no corre en CI. Necesita Python con Playwright:
 
@@ -96,7 +99,7 @@ python pruebas/navegador/recorrido.py
 
 ## Límites
 
-- Dos pesadas al alza, cada una dentro de tu tolerancia, pueden pasarla sumadas: sale REVISAR aunque nadie mienta. La propiedad que se prueba es que, si cada pesada cae a no más de 0,4 tolerancias del peso real, el historial sale ACEPTAR.
+- Dos pesadas al alza, cada una dentro de tu tolerancia, pueden pasarla sumadas: sale REVISAR aunque nadie mienta. La propiedad que se prueba es que, si cada pesada cae a no más de 0.4 tolerancias del peso real, el historial sale ACEPTAR.
 - Testigo no sabe si lo anotado pasó de verdad. Un firmante puede mentir dentro de los márgenes, o declarar una cosecha que no existió.
 - La primera vez que recibes a alguien no hay raíz con qué comparar: un historial recortado o reescrito entero pasa.
 - Una raíz guardada de cero eventos no sirve de referencia y se avisa.
@@ -105,7 +108,7 @@ python pruebas/navegador/recorrido.py
 - Cualquier actor de tu archivo puede firmar cualquier tipo de evento y usar lotes que creó otro.
 - Quien roba una clave puede firmar con fecha antigua. Al cambiar de clave, pon `hasta` en la anterior y compara con tu raíz guardada.
 - Un evento firmado se puede copiar en otro historial: la firma cubre el evento, no los anteriores.
-- Los historiales tienen un máximo de 10 000 eventos y 5 MB. Con 10 000 eventos la revisión tardó unos 14 segundos en una máquina de dos procesadores.
+- Los historiales tienen un máximo de 10,000 eventos y 5 MB. Con 10,000 eventos la línea de comandos tardó unos 14 segundos en una máquina de dos procesadores.
 - La página se probó en Chromium, con pantallas de celular simuladas. No se probó en Firefox, Safari ni en un celular real.
 - En un historial grande el árbol agrupa eventos en racimos; hay que abrirlos para llegar a una hoja.
 - No es certificación legal ni de origen, y no cumple ninguna norma de trazabilidad. Ver [la comparación con EPCIS](docs/epcis.md).

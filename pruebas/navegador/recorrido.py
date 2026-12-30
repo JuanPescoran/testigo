@@ -20,6 +20,38 @@ class Callado(http.server.SimpleHTTPRequestHandler):
         pass
 
 
+def soltar(pagina, *nombres):
+    archivos = [[n, (RAIZ / 'ejemplos' / n).read_text(encoding='utf-8')] for n in nombres]
+    datos = pagina.evaluate_handle(
+        "a => { const d = new DataTransfer(); for (const [n, t] of a) d.items.add(new File([t], n)); return d; }", archivos)
+    pagina.dispatch_event('body', 'dragover', {'dataTransfer': datos})
+    expect(pagina.get_by_text('Suelta aquí tus archivos')).to_be_visible()
+    pagina.dispatch_event('body', 'drop', {'dataTransfer': datos})
+    expect(pagina.get_by_text('Suelta aquí tus archivos')).to_be_hidden()
+
+
+def dos_archivos(pagina):
+    dictamen = pagina.locator('.dictamen')
+    pagina.get_by_role('button', name='Revisar mi archivo').click()
+    expect(dictamen).to_contain_text('Son dos archivos')
+    soltar(pagina, 'bueno.json')
+    expect(dictamen).to_contain_text('Falta tu archivo de actores')
+    expect(dictamen).not_to_contain_text('ACEPTAR')
+    soltar(pagina, 'actores.json')
+    expect(dictamen).to_contain_text('ACEPTAR')
+    expect(dictamen).to_contain_text('bueno.json · actores.json')
+
+    pagina.get_by_role('button', name='Revisar mi archivo').click()
+    soltar(pagina, 'actores.json')
+    expect(dictamen).to_contain_text('Falta el historial')
+    pagina.get_by_label('Historial del lote').set_input_files(str(RAIZ / 'ejemplos' / 'rendimiento.json'))
+    expect(dictamen).to_contain_text('salen 25 kg de 100 kg; tu máximo es 20 kg', ignore_case=True)
+
+    pagina.get_by_role('button', name='Revisar mi archivo').click()
+    soltar(pagina, 'historia-reescrita.json', 'actores.json', 'raiz-guardada.json')
+    expect(dictamen).to_contain_text('La historia cambió')
+
+
 def recorrer(pagina, origen):
     consola, fuera = [], []
     pagina.on('console', lambda m: consola.append(m.text))
@@ -53,6 +85,7 @@ def recorrer(pagina, origen):
     expect(dictamen).to_contain_text('<i>malo</i>.json')
     assert pagina.locator('main b:text-is("hola"), main i:text-is("malo"), main img[src="x"]').count() == 0
 
+    dos_archivos(pagina)
     assert pagina.evaluate('document.documentElement.scrollWidth <= innerWidth'), 'la página se desborda a lo ancho'
     assert not consola, consola
     assert not fuera, fuera
