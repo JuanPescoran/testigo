@@ -86,9 +86,8 @@ Tú decides en quién confías con tu archivo de actores y guardas tu propia ra�
 - Con entradas al azar (fast-check): cambiar un byte de un evento, quitar un evento y darle basura al verificador.
 - Los siete ejemplos dan el resultado anunciado y la línea de comandos sale con el código correcto.
 - En la página: el recorte de árboles grandes, el tamaño del archivo antes de leerlo, el cambio de un gramo, qué archivo falta y que cada severidad tenga signo y palabra, no solo color.
-- En un navegador (el recorrido de abajo): arrastrar y soltar, con uno, dos y tres archivos.
 
-El recorrido en un navegador a 360×640 y 1280×800 va aparte, porque instala un navegador y por eso no corre en CI. Necesita Python con Playwright:
+Aparte, un recorrido en Chromium a 360×640 y 1280×800 comprueba la página, incluido arrastrar y soltar uno, dos y tres archivos. Va fuera de `npm run pruebas` porque instala un navegador y por eso no corre en CI. Necesita Python con Playwright:
 
 ```
 npm run compilar
@@ -108,7 +107,7 @@ python pruebas/navegador/recorrido.py
 - Cualquier actor de tu archivo puede firmar cualquier tipo de evento y usar lotes que creó otro.
 - Quien roba una clave puede firmar con fecha antigua. Al cambiar de clave, pon `hasta` en la anterior y compara con tu raíz guardada.
 - Un evento firmado se puede copiar en otro historial: la firma cubre el evento, no los anteriores.
-- Los historiales tienen un máximo de 10,000 eventos y 5 MB. Con 10,000 eventos la línea de comandos tardó unos 14 segundos en una máquina de dos procesadores.
+- Los historiales tienen un máximo de 10,000 eventos y 5 MB. Con 10,000 eventos la línea de comandos tardó unos 15 segundos en una máquina de dos procesadores.
 - La página se probó en Chromium, con pantallas de celular simuladas. No se probó en Firefox, Safari ni en un celular real.
 - En un historial grande el árbol agrupa eventos en racimos; hay que abrirlos para llegar a una hoja.
 - No es certificación legal ni de origen, y no cumple ninguna norma de trazabilidad. Ver [la comparación con EPCIS](docs/epcis.md).
