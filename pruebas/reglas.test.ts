@@ -45,6 +45,22 @@ describe('cosecha', () => {
   });
 });
 
+describe('nombres de producto', () => {
+  it.each(['Pergamino', '  PERGAMÍNO ', 'pergamino'])('cosechar "%s" es cosechar un producto procesado', (producto) => {
+    expect(reglas(revisar([{ ...cosecha(), producto }]))).toEqual(['cosecha_procesada']);
+  });
+  it('minúsculas, tildes y espacios no cambian la conversión ni el producto', () => {
+    const actores = receptor({ conversiones: [{ de: 'Café cereza', a: 'café  pergamino', maximoPorMil: 200 }] });
+    const informe = revisar([{ ...cosecha(), producto: 'CAFE CEREZA' }, paso('TRANSFORMACION', 'A', 100_000, 'B', 19_000, { producto: 'Cafe Pergamino' })], { actores });
+    expect([informe.resultado, reglas(informe)]).toEqual(['ACEPTAR', []]);
+  });
+  it('un producto que quien recibe no tiene en su lista no pasa en silencio', () => {
+    const informe = revisar([{ ...cosecha(), producto: 'cacao' }]);
+    expect([informe.resultado, reglas(informe)]).toEqual(['REVISAR', ['producto_desconocido']]);
+    expect(revisar([{ ...cosecha(), producto: 'Cacao' }], { actores: receptor({ productos: ['cacao'] }) }).resultado).toBe('ACEPTAR');
+  });
+});
+
 describe('despacho y recepción', () => {
   const despacho = paso('DESPACHO', 'A', 100_000, 'G', 100_000);
   const recibe = (llega: number, g = 100_000) => paso('RECEPCION', 'G', g, 'R', llega, { actor: 'beto' });

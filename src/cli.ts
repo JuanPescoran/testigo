@@ -39,6 +39,18 @@ function pedir(valor: string | undefined, que: string): string {
   return valor;
 }
 
+/** Node reporta estos errores en inglés; se dicen en español. */
+function enEspanol(error: Error & { code?: string }): string {
+  const opcion = /--[A-Za-z0-9-]+/.exec(error.message)?.[0] ?? '';
+  if (error.code === 'ERR_PARSE_ARGS_UNKNOWN_OPTION') return `no conozco la opción ${opcion}; corre "testigo --ayuda"`;
+  if (error.code === 'ERR_PARSE_ARGS_INVALID_OPTION_VALUE') {
+    return error.message.includes('does not take') ? `${opcion} no lleva valor` : `a ${opcion} le falta su valor`;
+  }
+  if (error.code === 'ENOENT') return 'no existe la carpeta donde se quiere escribir';
+  if (error.code === 'EACCES' || error.code === 'EPERM') return 'no tienes permiso para leer o escribir ese archivo';
+  return `algo falló (${error.code ?? error.name}); revisa los archivos que pasaste`;
+}
+
 function mostrar(informe: Informe): string {
   const n = informe.eventos.length;
   const lineas = [n > 0 ? `${informe.resultado} · ${n} eventos` : informe.resultado];
@@ -95,10 +107,12 @@ function ejecutar(argumentos: string[]): number {
   }
 
   if (comando === 'raiz') {
+    if (o.desde && o.salida) throw new ErrorDeEntrada('usa --desde o --salida, no los dos a la vez');
     const registro = registroDe(historial);
     console.log(`${registro.eventos} eventos · raíz ${registro.raiz}`);
     if (o.desde) return compararCon(leerRegistro(leer(o.desde)), registro);
     if (o.salida) {
+      if (registro.eventos === 0) throw new ErrorDeEntrada('el historial no tiene eventos: no hay raíz que guardar');
       escribirNuevo(o.salida, escribirRegistro(registro));
       console.log(`Guardada en ${o.salida}. Esto no revisa firmas ni reglas: para eso usa "verificar".`);
     }
@@ -127,6 +141,10 @@ function ejecutar(argumentos: string[]): number {
 }
 
 function compararCon(antes: Registro, ahora: Registro): number {
+  if (antes.eventos === 0) {
+    console.log('La raíz guardada es de cero eventos: no sirve para comparar.');
+    return 2;
+  }
   const hojas = ahora.hojas!;
   const prueba = antes.eventos <= hojas.length ? pruebaConsistencia(antes.eventos, hojas) : null;
   const sigue = prueba !== null && verificaConsistencia(antes.eventos, antes.raiz, hojas.length, raizMerkle(hojas), prueba);
@@ -142,6 +160,6 @@ try {
   process.exitCode = ejecutar(process.argv.slice(2));
 } catch (error) {
   const conocido = error instanceof ErrorDeEntrada;
-  console.error(`Error: ${conocido ? error.message : limpio((error as Error).message)}`);
+  console.error(`Error: ${conocido ? error.message : enEspanol(error as Error)}`);
   process.exitCode = 2;
 }

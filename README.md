@@ -29,7 +29,7 @@ node src/cli.ts verificar historial.json --actores actores.json --guardar-raiz r
 node src/cli.ts verificar historial.json --actores actores.json --raiz-guardada raiz.json
 ```
 
-La tercera línea es la primera vez que recibes a alguien; la cuarta, las siguientes. El archivo `.clave` es privado: no lo subas ni lo envíes. `actores.json` lo armas tú, con las claves públicas que te dio cada actor por otro medio; copia la forma de `ejemplos/actores.json`.
+La tercera línea es la primera vez que recibes a alguien; la cuarta, las siguientes. El archivo `.clave` es privado: no lo subas ni lo envíes. `actores.json` lo armas tú, con las claves públicas que te dio cada actor por otro medio; copia la forma de `ejemplos/actores.json`. Tus productos son los de `conversiones` más los que pongas en `"productos"` (por ejemplo, `"productos": ["cacao en grano"]`).
 
 La salida es 0 (ACEPTAR), 1 (REVISAR) o 2 (RECHAZAR o error).
 
@@ -61,11 +61,12 @@ Si guardaste la raíz cuando había tres eventos, el historial de cinco tiene qu
 |---|---|
 | Formato, firma de cada evento y vigencia de la clave | RECHAZAR |
 | Que nada salga antes de entrar ni se use dos veces | RECHAZAR |
-| Que las salidas no pesen más que las entradas | RECHAZAR |
+| Que las salidas no pesen más que las entradas (en la recepción manda tu tolerancia) | RECHAZAR |
 | Rendimiento de cada transformación | RECHAZAR; REVISAR si no declaraste la conversión |
-| Recepción contra despacho, con tu tolerancia | RECHAZAR; REVISAR si el excedente se acumula |
+| Recepción contra despacho, con tu tolerancia | RECHAZAR; REVISAR si el peso ganado desde la cosecha pasa la tolerancia (la merma posterior lo reduce en la misma proporción) |
 | Correcciones: mismo actor y evento anterior | RECHAZAR; REVISAR si dejan más producto para usar |
 | Fechas fuera de orden, futuras, o cosecha de un producto procesado | REVISAR |
+| Producto que no está en tu lista (se compara sin distinguir mayúsculas, tildes ni espacios de más) | REVISAR |
 | Raíz que guardaste | RECHAZAR |
 
 ## Por qué no usa blockchain
@@ -79,6 +80,7 @@ Tú decides en quién confías con tu archivo de actores y guardas tu propia ra�
 - Raíces del árbol para 0 a 8 hojas, contra los datos de prueba de [transparency-dev/merkle](https://github.com/transparency-dev/merkle/blob/main/testonly/constants.go).
 - Firmas contra los vectores 1 a 3 de [RFC 8032, sección 7.1](https://www.rfc-editor.org/rfc/rfc8032.txt).
 - Inclusión y consistencia según [RFC 9162](https://www.rfc-editor.org/rfc/rfc9162.txt), para todo tamaño de 1 a 64.
+- Historiales honestos al azar (cosechas, viajes, secado, trilla, partición y mezcla) siempre dan ACEPTAR.
 - Con entradas al azar (fast-check): cambiar un byte de un evento, quitar un evento y darle basura al verificador.
 - Los siete ejemplos dan el resultado anunciado y la línea de comandos sale con el código correcto.
 - En la página: el recorte de árboles grandes, el tamaño del archivo antes de leerlo y el cambio de un gramo.
@@ -94,8 +96,10 @@ python pruebas/navegador/recorrido.py
 
 ## Límites
 
+- Dos pesadas al alza, cada una dentro de tu tolerancia, pueden pasarla sumadas: sale REVISAR aunque nadie mienta. La propiedad que se prueba es que, si cada pesada cae a no más de 0,4 tolerancias del peso real, el historial sale ACEPTAR.
 - Testigo no sabe si lo anotado pasó de verdad. Un firmante puede mentir dentro de los márgenes, o declarar una cosecha que no existió.
 - La primera vez que recibes a alguien no hay raíz con qué comparar: un historial recortado o reescrito entero pasa.
+- Una raíz guardada de cero eventos no sirve de referencia y se avisa.
 - Sin una raíz guardada no se nota que quitaron los últimos eventos.
 - Quien lleva el historial puede mostrar uno distinto a cada persona. Solo se nota si comparan raíces.
 - Cualquier actor de tu archivo puede firmar cualquier tipo de evento y usar lotes que creó otro.

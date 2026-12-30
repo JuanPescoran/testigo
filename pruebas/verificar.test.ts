@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { generar } from '../scripts/ejemplos.ts';
 import { claveUtilizable, clavePublica, firmarBytes, firmaValida } from '../src/nucleo/firma.ts';
 import { canonico, ErrorDeEntrada, leerJson, type Valor } from '../src/nucleo/json.ts';
+import { raizMerkle } from '../src/nucleo/merkle.ts';
 import { registroDe, verificar } from '../src/nucleo/verificar.ts';
 import { ACTORES, AHORA, cosecha, ejemplo, firmar, historialDe, paso, receptor, reglas, revisar } from './ayudas.ts';
 
@@ -111,6 +112,18 @@ describe('manipulación', () => {
   });
 });
 
+describe('raíz guardada de cero eventos', () => {
+  const vacia = JSON.stringify({ formato: 'testigo-raiz/1', eventos: 0, raiz: raizMerkle([]) });
+  it('no sirve como referencia y se avisa', () => {
+    const informe = verificar({ historial: ejemplo('historia-reescrita.json'), actores: ejemplo('actores.json'), ahora: AHORA, raizGuardada: vacia });
+    expect(informe.hallazgos.find((h) => h.regla === 'raiz_vacia')).toMatchObject({ severidad: 'AVISO', dato: expect.stringMatching(/cero eventos/) });
+  });
+  it('con una raíz que no es la del árbol vacío, el archivo está mal', () => {
+    const falsa = JSON.stringify({ formato: 'testigo-raiz/1', eventos: 0, raiz: 'ab'.repeat(32) });
+    expect(() => verificar({ historial: historialDe([]), actores: receptor(), ahora: AHORA, raizGuardada: falsa })).toThrow(/raiz/);
+  });
+});
+
 describe('entradas malas', () => {
   const malos: [string, string, RegExp][] = [
     ['no es JSON', 'hola', /solo se admiten/],
@@ -137,9 +150,16 @@ describe('entradas malas', () => {
     ['un tipo inventado', { tipo: 'REGALO' }, /tipo/],
     ['una firma en mayúsculas', { firma: 'A'.repeat(128) }, /firma/],
     ['sin firma', { firma: undefined }, /no tiene firma/],
+    ['un producto en blanco con letras invisibles', { producto: '\u3164\u3164' }, /producto/],
   ])('rechaza %s', (_, cambio, motivo) => {
     const informe = verificar({ historial: historialDe([{ ...bueno(), ...cambio } as never]), actores: receptor(), ahora: AHORA });
     expect(informe.hallazgos[0]).toMatchObject({ regla: 'formato', posicion: 0, dato: expect.stringMatching(motivo) });
+  });
+
+  it.each(['\u3164\u3164', '\u2800\u2800', '...', 'ok\u115f'])('rechaza un motivo que no se lee: %j', (motivo) => {
+    const correccion = firmar({ tipo: 'CORRECCION', corrige: 'e1', motivo, salidas: [{ lote: 'A', gramos: 1 }] }, 1);
+    const informe = verificar({ historial: historialDe([bueno(), correccion]), actores: receptor(), ahora: AHORA });
+    expect(informe.hallazgos[0]).toMatchObject({ regla: 'formato', dato: expect.stringMatching(/motivo/) });
   });
 
   it('un historial vacío no se acepta', () => {

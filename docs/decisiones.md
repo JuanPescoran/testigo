@@ -8,12 +8,14 @@
 | Lector de JSON propio | `JSON.parse` acepta claves repetidas (gana la última) y lee `1.0` como entero | Validar después de `JSON.parse`: el dato ya se perdió |
 | Identificadores en ASCII | Dos lotes que se ven iguales con letras de otro alfabeto permitirían gastar dos veces | Unicode libre con normalización |
 | Las reglas y el rendimiento van en el archivo de actores | Los pone quien recibe; nunca el historial | Que el evento declare su rendimiento |
+| Los productos se comparan normalizados y solo valen los de la lista de quien recibe | Con "Pergamino" se saltaba una regla sin que se viera | Exigir el nombre letra por letra |
 | El producto se declara al cosechar y al transformar | Sin producto no se sabe qué rendimiento aplicar | Deducirlo del código de lote |
 | El archivo de orden manda en el árbol | La raíz depende del orden | Ordenar por fecha: permitiría reacomodar sin que se note |
 | La raíz guardada puede llevar las hojas | Con solo la raíz se sabe que algo cambió; con las hojas, cuál evento | Guardar el historial entero |
 | Una recepción declara todo lo despachado | Si no, la merma se esconde dejando saldo en camino | Recepciones parciales |
 | Lo que sube o libera producto en una corrección sale como REVISAR | Es la forma de fabricar saldo después | Aceptar toda corrección firmada |
-| Se guarda el excedente de peso entre recepciones | Varios tramos dentro de la tolerancia suman peso de la nada | Mirar cada recepción sola |
+| Se guarda el excedente de peso entre recepciones; la merma lo reduce en la misma proporción | Varios tramos dentro de la tolerancia suman peso de la nada, y secar 100 kg no convierte 100 g de más en cereza en 100 g de más en pergamino | Mirar cada recepción sola; que la merma borre primero el excedente |
+| No se sigue al revisor en que +0,4 %, merma y +0,3 % deba salir ACEPTAR | La ganancia en proporción es 0,7 %, sobre una tolerancia de 0,5 %. Que lo recibido pese menos que lo cosechado no lo explica: la merma ya quedó declarada | Comparar solo contra el peso de la cosecha |
 | La CLI corre TypeScript directo en Node 22.18 | Una pieza menos | `tsx` o un paso de compilación |
 | Vite, React, Vitest, fast-check, TypeScript | Estructura común del proyecto; React solo en la pantalla | — |
 | La página revisa en un Web Worker, con avance y cancelar | 10 000 firmas tardan varios segundos y la pantalla se congelaría | Revisar en el hilo de la pantalla |
