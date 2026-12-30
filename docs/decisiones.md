@@ -1,0 +1,25 @@
+# Decisiones
+
+| Qué | Por qué | Qué se descartó |
+|---|---|---|
+| Sin blockchain | Quien recibe ya decide en quién confía (su archivo de actores) y puede guardar la raíz. No hace falta que terceros se pongan de acuerdo sobre un registro | Cadena de bloques: pide red, nodos o comisiones y no evita que un firmante anote un peso falso |
+| `@noble/ed25519` y `@noble/hashes` | Ed25519 y SHA-256 iguales en navegador y Node, sin código nativo, licencia MIT | WebCrypto: es asíncrono y Ed25519 no está en todos los navegadores que usa un acopio |
+| Verificación estricta (`zip215: false`) y sin claves de orden pequeño | Regla de RFC 8032; una clave débil aceptaría firmas ajenas | El modo por defecto de la librería |
+| Lector de JSON propio | `JSON.parse` acepta claves repetidas (gana la última) y lee `1.0` como entero | Validar después de `JSON.parse`: el dato ya se perdió |
+| Identificadores en ASCII | Dos lotes que se ven iguales con letras de otro alfabeto permitirían gastar dos veces | Unicode libre con normalización |
+| Las reglas y el rendimiento van en el archivo de actores | Los pone quien recibe; nunca el historial | Que el evento declare su rendimiento |
+| El producto se declara al cosechar y al transformar | Sin producto no se sabe qué rendimiento aplicar | Deducirlo del código de lote |
+| El archivo de orden manda en el árbol | La raíz depende del orden | Ordenar por fecha: permitiría reacomodar sin que se note |
+| La raíz guardada puede llevar las hojas | Con solo la raíz se sabe que algo cambió; con las hojas, cuál evento | Guardar el historial entero |
+| Una recepción declara todo lo despachado | Si no, la merma se esconde dejando saldo en camino | Recepciones parciales |
+| Lo que sube o libera producto en una corrección sale como REVISAR | Es la forma de fabricar saldo después | Aceptar toda corrección firmada |
+| Se guarda el excedente de peso entre recepciones | Varios tramos dentro de la tolerancia suman peso de la nada | Mirar cada recepción sola |
+| La CLI corre TypeScript directo en Node 22.18 | Una pieza menos | `tsx` o un paso de compilación |
+| Vite, React, Vitest, fast-check, TypeScript | Estructura común del proyecto; React solo en la pantalla | — |
+
+## Formatos
+
+- Historial: `{"formato": "testigo/1", "nota"?, "eventos": [...]}`.
+- Se firma el texto canónico del evento sin `firma`: claves ordenadas, sin espacios, UTF-8.
+- La hoja del árbol es el texto canónico del evento con su firma.
+- Archivo de actores y reglas: ver `ejemplos/actores.json`.
