@@ -1,0 +1,98 @@
+{
+  "formato": "testigo/1",
+  "nota": "Datos inventados, firmados con claves de juguete. No usar para nada real.",
+  "eventos": [
+    {
+      "id": "ev-1",
+      "tipo": "COSECHA",
+      "fecha": "2026-05-02T09:00:00-05:00",
+      "actor": "finca-a",
+      "producto": "cafe_cereza",
+      "entradas": [],
+      "salidas": [
+        {
+          "lote": "L-CEREZA-01",
+          "gramos": 100000
+        }
+      ],
+      "firma": "9f285ff4875574640a3f9a81ed267776e46662ec2a1e126a648020a39b4ebd781ab5ca18e491155b67dd6a187dfd72c5592b62c0caa041ca8d55da42131fd20a"
+    },
+    {
+      "id": "ev-2",
+      "tipo": "ACOPIO",
+      "fecha": "2026-05-02T15:00:00-05:00",
+      "actor": "acopio-b",
+      "entradas": [
+        {
+          "lote": "L-CEREZA-01",
+          "gramos": 100000
+        }
+      ],
+      "salidas": [
+        {
+          "lote": "L-ACOPIO-01",
+          "gramos": 100000
+        }
+      ],
+      "firma": "4f44afcde889ee7ef853f957905c2350b3a266f1ab9ef664f594cd5f0da3c85ba9967eea45710443bf958133fe4e801bad859555ac0db3c266df87e9f4082601"
+    },
+    {
+      "id": "ev-3",
+      "tipo": "TRANSFORMACION",
+      "fecha": "2026-05-12T10:00:00-05:00",
+      "actor": "acopio-b",
+      "producto": "cafe_pergamino",
+      "entradas": [
+        {
+          "lote": "L-ACOPIO-01",
+          "gramos": 100000
+        }
+      ],
+      "salidas": [
+        {
+          "lote": "L-SECO-01",
+          "gramos": 25000
+        }
+      ],
+      "firma": "5cb5090ad42ab43974b9a3960ed103d64afa02aeb9064b8f7c9545b61d3d24e3c4da4a18dafccd867a8b14c949bd62886b8fdb4d880c884a7b87a8d95dd7e205"
+    },
+    {
+      "id": "ev-4",
+      "tipo": "DESPACHO",
+      "fecha": "2026-05-13T07:00:00-05:00",
+      "actor": "acopio-b",
+      "entradas": [
+        {
+          "lote": "L-SECO-01",
+          "gramos": 25000
+        }
+      ],
+      "salidas": [
+        {
+          "lote": "G-001",
+          "gramos": 25000
+        }
+      ],
+      "firma": "b2f495c2715e38a3f3f6e2ce74610b18936e451a4c9b2465d7a86794ff2082ec5245cefedb9b8b0f5814922b496147fd2fcf6aa89e01c0c9333b0e0bba5fe80b"
+    },
+    {
+      "id": "ev-5",
+      "tipo": "RECEPCION",
+      "fecha": "2026-05-14T16:00:00-05:00",
+      "actor": "exportadora-c",
+      "entradas": [
+        {
+          "lote": "G-001",
+          "gramos": 25000
+        }
+      ],
+      "salidas": [
+        {
+          "lote": "L-EXP-01",
+          "gramos": 24950
+        }
+      ],
+      "firma": "fe3ac3d0d3dda98e6a8aab7d6df05e555451299b56d69eeeccb420b93bae1c28cb96cd394eac2d4da3ac2503ec60d751db986b716f521ed1136ef6d8413b3e06"
+    }
+  ]
+}

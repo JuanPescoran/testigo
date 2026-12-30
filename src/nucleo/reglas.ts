@@ -1,0 +1,141 @@
+import { instante, type Cantidad, type Evento, type Receptor, type Tipo } from './formato.ts';
+
+export type Severidad = 'RECHAZAR' | 'REVISAR' | 'AVISO';
+export type Hallazgo = {
+  severidad: Severidad;
+  regla: string;
+  evento: string | null;
+  posicion: number | null;
+  dato: string;
+  queHacer: string;
+};
+export type Anotar = (severidad: Severidad, regla: string, posicion: number | null, dato: string, queHacer: string) => void;
+
+type Vigente = { entradas: Cantidad[]; salidas: Cantidad[] };
+type Lote = { saldo: number; producto: string | undefined; nace: number; enTransito: boolean; exceso: number };
+
+const suma = (c: readonly Cantidad[]) => c.reduce((total, x) => total + x.gramos, 0);
+const lotes = (c: readonly Cantidad[]) => c.map((x) => x.lote).sort().join(', ');
+const detalle = (v: Vigente) => [...v.entradas.map((x) => `entra ${x.lote} ${x.gramos} g`), ...v.salidas.map((x) => `sale ${x.lote} ${x.gramos} g`)].join(', ');
+const formaValida = (tipo: Tipo, v: Vigente) => v.salidas.length > 0 && (tipo === 'COSECHA' ? v.entradas.length === 0 : v.entradas.length > 0);
+
+/** Aplica cada corrección sobre su original: cambia lo que se calcula, no lo que se ve. */
+function corregir(eventos: readonly Evento[], anotar: Anotar): Map<number, Vigente> {
+  const posiciones = new Map<string, number>();
+  const vigentes = new Map<number, Vigente>();
+  eventos.forEach((e, i) => {
+    if (posiciones.has(e.id)) {
+      anotar('RECHAZAR', 'id_repetido', i, `el id "${e.id}" ya se usó`, 'Pide el historial con un id distinto por evento.');
+      return;
+    }
+    posiciones.set(e.id, i);
+    if (e.tipo !== 'CORRECCION') return;
+    const j = posiciones.get(e.corrige!);
+    const original = j === undefined ? undefined : eventos[j];
+    const problema = !original || j === i ? `"${e.corrige}" no es un evento anterior`
+      : original.tipo === 'CORRECCION' ? `"${e.corrige}" es otra corrección; apunta al evento original`
+      : original.actor !== e.actor ? `"${e.actor}" corrige un evento de "${original.actor}"`
+      : instante(e.fecha)! < instante(original.fecha)! ? 'la corrección tiene fecha anterior al original'
+      : !formaValida(original.tipo, e) ? `las entradas y salidas no sirven para un evento ${original.tipo}`
+      : null;
+    if (problema) {
+      anotar('RECHAZAR', 'correccion', i, problema, 'La corrección la firma el mismo actor y apunta al evento original.');
+      return;
+    }
+    const antes = vigentes.get(j!) ?? original!;
+    const sube = suma(e.salidas) > suma(antes.salidas) || lotes(e.salidas) !== lotes(antes.salidas) || lotes(e.entradas) !== lotes(antes.entradas);
+    anotar(
+      sube ? 'REVISAR' : 'AVISO', sube ? 'correccion_sube' : 'correccion', i,
+      `corrige "${e.corrige}" (${e.motivo}). Antes: ${detalle(antes)}. Ahora: ${detalle(e)}`,
+      sube ? 'La corrección sube cantidades o cambia lotes: pide el comprobante.' : 'El original sigue visible; comprueba que el motivo te convence.',
+    );
+    vigentes.set(j!, { entradas: e.entradas, salidas: e.salidas });
+  });
+  return vigentes;
+}
+
+/** Reglas de negocio, en el orden del archivo. */
+export function aplicarReglas(eventos: readonly Evento[], receptor: Receptor, ahora: number, anotar: Anotar): void {
+  const vigentes = corregir(eventos, anotar);
+  const existentes = new Map<string, Lote>();
+  let anterior = -Infinity;
+
+  eventos.forEach((e, i) => {
+    const t = instante(e.fecha)!;
+    if (t < anterior) anotar('REVISAR', 'orden_fechas', i, `${e.fecha} es anterior al evento que va antes`, 'Pregunta por qué se anotó fuera de orden.');
+    anterior = t;
+    if (t > ahora) anotar('REVISAR', 'fecha_futura', i, `${e.fecha} todavía no llega`, 'Revisa la fecha del evento y la de tu equipo.');
+    if (e.tipo === 'CORRECCION') return;
+
+    const v = vigentes.get(i) ?? e;
+    const rechazar = (regla: string, dato: string, queHacer: string) => anotar('RECHAZAR', regla, i, dato, queHacer);
+    if (!formaValida(e.tipo, v)) {
+      rechazar('forma', `${e.tipo} con ${v.entradas.length} entradas y ${v.salidas.length} salidas`, 'La cosecha solo tiene salidas; los demás, entradas y salidas.');
+    }
+
+    const productos = new Set<string>();
+    let exceso = 0;
+    for (const { lote, gramos } of v.entradas) {
+      const l = existentes.get(lote);
+      if (!l) {
+        rechazar('sale_sin_entrar', `el lote "${lote}" no ha entrado antes`, 'Falta el evento que crea ese lote: pídelo.');
+        continue;
+      }
+      if (l.producto) productos.add(l.producto);
+      if (t < l.nace) rechazar('fecha_lote', `usa "${lote}" con fecha anterior a la de su creación`, 'Corrige la fecha con un evento firmado.');
+      if (gramos > l.saldo) {
+        rechazar('lote_gastado', `saca ${gramos} g de "${lote}" y solo quedan ${l.saldo} g`, 'Ese producto ya se usó o nunca existió: pide la explicación.');
+      }
+      if (l.enTransito && e.tipo !== 'RECEPCION') rechazar('en_transito', `"${lote}" está despachado y sin recibir`, 'Falta la recepción de ese despacho.');
+      if (!l.enTransito && e.tipo === 'RECEPCION') rechazar('recepcion_sin_despacho', `"${lote}" no viene de un despacho`, 'Una recepción solo recibe lo despachado.');
+      if (e.tipo === 'RECEPCION' && gramos < l.saldo) {
+        rechazar('recepcion_parcial', `recibe ${gramos} g de los ${l.saldo} g despachados en "${lote}"`, 'La recepción declara todo lo despachado; la merma va en las salidas.');
+      }
+      const usado = Math.min(gramos, l.saldo);
+      if (l.saldo > 0) {
+        const parte = Math.round((l.exceso * usado) / l.saldo);
+        exceso += parte;
+        l.exceso -= parte;
+      }
+      l.saldo -= usado;
+    }
+
+    if (productos.size > 1) rechazar('mezcla', `junta productos distintos: ${[...productos].join(', ')}`, 'Separa un evento por producto.');
+    const origen = productos.size === 1 ? [...productos][0] : undefined;
+    const producto = e.producto ?? origen;
+    const entra = suma(v.entradas);
+    const sale = suma(v.salidas);
+
+    if (e.tipo === 'TRANSFORMACION' && origen) {
+      const maximo = receptor.conversiones.get(`${origen} ${e.producto}`);
+      if (maximo === undefined) {
+        anotar('REVISAR', 'sin_rendimiento', i, `no declaraste cuánto "${e.producto}" sale de "${origen}"`, 'Agrega la conversión a tu archivo de actores o rechaza el lote.');
+      } else if (sale * 1000 > entra * maximo) {
+        rechazar('rendimiento', `salen ${sale} g de ${entra} g; tu máximo es ${Math.floor((entra * maximo) / 1000)} g`, 'Pide el peso real o el origen del producto que sobra.');
+      }
+    }
+
+    if (e.tipo === 'RECEPCION') {
+      if (Math.abs(sale - entra) * 1000 > entra * receptor.toleranciaPorMil) {
+        rechazar('recepcion_tolerancia', `llegaron ${sale} g y se despacharon ${entra} g; la tolerancia es ${receptor.toleranciaPorMil} por mil`, 'Vuelve a pesar y revisa el transporte.');
+      }
+      exceso += Math.max(0, sale - entra);
+      if (sale >= entra && exceso * 1000 > sale * receptor.toleranciaPorMil) {
+        anotar('REVISAR', 'excedente_acumulado', i, `entre varias recepciones el peso creció ${exceso} g sin origen`, 'Revisa las balanzas de los tramos anteriores.');
+      }
+    } else if (e.tipo !== 'COSECHA' && sale > entra) {
+      rechazar('suma', `salen ${sale} g y entraron ${entra} g`, 'Las salidas no pueden pesar más que las entradas.');
+    }
+
+    for (const { lote, gramos } of v.salidas) {
+      if (existentes.has(lote)) {
+        rechazar('lote_repetido', `el lote "${lote}" ya existía`, 'Cada salida lleva un código de lote nuevo.');
+        continue;
+      }
+      existentes.set(lote, {
+        saldo: gramos, producto, nace: t, enTransito: e.tipo === 'DESPACHO',
+        exceso: sale > 0 ? Math.min(gramos, Math.round((exceso * gramos) / sale)) : 0,
+      });
+    }
+  });
+}

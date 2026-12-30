@@ -1,0 +1,64 @@
+[
+  {
+    "archivo": "bueno.json",
+    "titulo": "Lote en regla",
+    "esperado": "ACEPTAR",
+    "reglas": [],
+    "conRaiz": true
+  },
+  {
+    "archivo": "sin-secado.json",
+    "titulo": "Le quitaron el secado",
+    "esperado": "RECHAZAR",
+    "reglas": [
+      "sale_sin_entrar"
+    ],
+    "conRaiz": false
+  },
+  {
+    "archivo": "rendimiento.json",
+    "titulo": "25 kg secos de 100 kg de cereza",
+    "esperado": "RECHAZAR",
+    "reglas": [
+      "rendimiento"
+    ],
+    "conRaiz": false
+  },
+  {
+    "archivo": "fecha-cambiada.json",
+    "titulo": "Cambiaron una fecha",
+    "esperado": "RECHAZAR",
+    "reglas": [
+      "firma"
+    ],
+    "conRaiz": false
+  },
+  {
+    "archivo": "clave-desconocida.json",
+    "titulo": "Firma alguien que no conoces",
+    "esperado": "RECHAZAR",
+    "reglas": [
+      "actor_desconocido",
+      "clave_en_historial"
+    ],
+    "conRaiz": false
+  },
+  {
+    "archivo": "historia-reescrita.json",
+    "titulo": "Historia reescrita y vuelta a firmar",
+    "esperado": "RECHAZAR",
+    "reglas": [
+      "historia_cambiada"
+    ],
+    "conRaiz": true
+  },
+  {
+    "archivo": "correccion-valida.json",
+    "titulo": "Un peso corregido a la vista",
+    "esperado": "ACEPTAR",
+    "reglas": [
+      "correccion"
+    ],
+    "conRaiz": false
+  }
+]
