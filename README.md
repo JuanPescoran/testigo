@@ -4,6 +4,8 @@ Testigo revisa el historial de un lote (café, cacao, palta) y dice qué evento 
 
 ![Testigo con un lote en regla: la luz sube de cinco hojas hasta un ojo abierto](docs/captura.png)
 
+[Demo](https://juanpescoran.github.io/testigo/) · **In English:** checks the history of a produce lot (coffee, cocoa, avocado) and says which event fails and why: signature, order, weights or rewritten history. Ed25519 signatures, an RFC 6962 Merkle tree with consistency proofs, and mass balance, with no blockchain and an explanation of why it is not needed. TypeScript core, CLI and web page; the file never leaves your computer.
+
 Nació de un proyecto universitario en grupo. Esta versión está escrita desde cero.
 
 ## Cómo probarlo
