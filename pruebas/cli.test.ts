@@ -38,10 +38,10 @@ describe('testigo por línea de comandos', () => {
     expect(testigo('verificar', en('h.json'), '--actores', en('actores.json'), '--guardar-raiz', en('raiz.json')).status).toBe(2);
   });
 
-  it.each([
-    ['bueno.json', 0], ['rendimiento.json', 2], ['historia-reescrita.json', 0],
-  ])('%s sale con %i', (archivo, codigo) => {
-    expect(verificar(ejemplo(archivo)).status).toBe(codigo);
+  const casos = JSON.parse(readFileSync(ejemplo('indice.json'), 'utf8')) as { archivo: string; esperado: string; conRaiz: boolean }[];
+  it.each(casos)('$archivo sale con el código de $esperado', ({ archivo, esperado, conRaiz }) => {
+    const r = verificar(ejemplo(archivo), ...(conRaiz ? ['--raiz-guardada', ejemplo('raiz-guardada.json')] : []));
+    expect(r.status).toBe(esperado === 'ACEPTAR' ? 0 : 2);
   });
 
   it('sale con 1 cuando hay que revisar y no guarda esa raíz', () => {

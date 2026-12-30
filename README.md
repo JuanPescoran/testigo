@@ -16,7 +16,7 @@ npm run pruebas
 npm run dev
 ```
 
-El primero sale ACEPTAR y el segundo RECHAZAR. `npm run dev` abre la página. Los archivos de `ejemplos/` son inventados y están firmados con claves de juguete.
+El primero sale ACEPTAR y el segundo RECHAZAR. `npm run dev` abre la página, que por ahora solo muestra el resultado de un ejemplo fijo. Los archivos de `ejemplos/` son inventados y están firmados con claves de juguete.
 
 Con tus propios datos:
 
@@ -59,7 +59,7 @@ Si guardaste la raíz cuando había tres eventos, el historial de cinco tiene qu
 |---|---|
 | Formato, firma de cada evento y vigencia de la clave | RECHAZAR |
 | Que nada salga antes de entrar ni se use dos veces | RECHAZAR |
-| Que las salidas no pesen más que las entradas | RECHAZAR |
+| Que las salidas no pesen más que las entradas (en la recepción manda tu tolerancia) | RECHAZAR |
 | Rendimiento de cada transformación | RECHAZAR; REVISAR si no declaraste la conversión |
 | Recepción contra despacho, con tu tolerancia | RECHAZAR; REVISAR si el peso ganado desde la cosecha pasa la tolerancia (la merma posterior lo reduce en la misma proporción) |
 | Correcciones: mismo actor y evento anterior | RECHAZAR; REVISAR si dejan más producto para usar |
