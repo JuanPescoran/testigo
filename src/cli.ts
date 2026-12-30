@@ -39,6 +39,18 @@ function pedir(valor: string | undefined, que: string): string {
   return valor;
 }
 
+/** Node reporta estos errores en inglés; se dicen en español. */
+function enEspanol(error: Error & { code?: string }): string {
+  const opcion = /--[A-Za-z0-9-]+/.exec(error.message)?.[0] ?? '';
+  if (error.code === 'ERR_PARSE_ARGS_UNKNOWN_OPTION') return `no conozco la opción ${opcion}; corre "testigo --ayuda"`;
+  if (error.code === 'ERR_PARSE_ARGS_INVALID_OPTION_VALUE') {
+    return error.message.includes('does not take') ? `${opcion} no lleva valor` : `a ${opcion} le falta su valor`;
+  }
+  if (error.code === 'ENOENT') return 'no existe la carpeta donde se quiere escribir';
+  if (error.code === 'EACCES' || error.code === 'EPERM') return 'no tienes permiso para leer o escribir ese archivo';
+  return `algo falló (${error.code ?? error.name}); revisa los archivos que pasaste`;
+}
+
 function mostrar(informe: Informe): string {
   const n = informe.eventos.length;
   const lineas = [n > 0 ? `${informe.resultado} · ${n} eventos` : informe.resultado];
@@ -147,6 +159,6 @@ try {
   process.exitCode = ejecutar(process.argv.slice(2));
 } catch (error) {
   const conocido = error instanceof ErrorDeEntrada;
-  console.error(`Error: ${conocido ? error.message : limpio((error as Error).message)}`);
+  console.error(`Error: ${conocido ? error.message : enEspanol(error as Error)}`);
   process.exitCode = 2;
 }

@@ -92,7 +92,10 @@ describe('testigo por línea de comandos', () => {
       [['verificar', en('enorme.json')], /5 MB/],
       [['verificar', ejemplo('bueno.json')], /falta --actores/],
       [['volar'], /no conozco/],
-      [['verificar', ejemplo('bueno.json'), '--nada'], /--nada/],
+      [['verificar', ejemplo('bueno.json'), '--nada'], /no conozco la opción --nada/],
+      [['verificar', ejemplo('bueno.json'), '--actores'], /a --actores le falta su valor/],
+      [['verificar', ejemplo('bueno.json'), '--json=si'], /--json no lleva valor/],
+      [['clave', '--actor', 'a', '--salida', en('no/existe/a.clave')], /no existe la carpeta/],
     ] as const) {
       const r = testigo(...args);
       expect([r.status, r.stdout]).toEqual([2, '']);
