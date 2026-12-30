@@ -4,7 +4,7 @@ import { limpio } from '../nucleo/json.ts';
 import indice from '../../ejemplos/indice.json' with { type: 'json' };
 import { Arbol, estadosDe, Ojo } from './Arbol.tsx';
 import { cambiarGramos, motivoDeRechazo, papelDe, type Archivo, type Papel } from './archivos.ts';
-import { fecha, frase, huella, NOMBRE, numero, titulo } from './textos.ts';
+import { fecha, frase, huella, NOMBRE, numero, peso, titulo } from './textos.ts';
 import type { Pedido, Respuesta } from './trabajador.ts';
 
 const crudos = import.meta.glob('../../ejemplos/*.json', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
@@ -316,7 +316,7 @@ function Ficha({ actual, posicion, prueba, ocupado, cerrar, volver, cambiar }: P
       {(['entradas', 'salidas'] as const).flatMap((campo) =>
         e[campo].slice(0, 6).map((c, linea) => (
           <div className="peso" key={`${campo}-${c.lote}`}>
-            <span>{campo === 'entradas' ? 'Entra' : 'Sale'} <b>{numero(c.gramos)} g</b> <small>{c.lote}</small></span>
+            <span>{campo === 'entradas' ? 'Entra' : 'Sale'} <b>{peso(c.gramos)}</b> <small>{c.lote}</small></span>
             <button type="button" className="boton gramo" disabled={ocupado || c.gramos <= 1} onClick={() => cambiar(campo, linea, -1)} aria-label={`Quitar 1 gramo a ${c.lote}`}>−1 g</button>
             <button type="button" className="boton gramo" disabled={ocupado} onClick={() => cambiar(campo, linea, 1)} aria-label={`Sumar 1 gramo a ${c.lote}`}>+1 g</button>
           </div>

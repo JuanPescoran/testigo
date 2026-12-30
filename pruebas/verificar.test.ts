@@ -120,7 +120,7 @@ describe('raíz guardada de cero eventos', () => {
   });
   it('con una raíz que no es la del árbol vacío, el archivo está mal', () => {
     const falsa = JSON.stringify({ formato: 'testigo-raiz/1', eventos: 0, raiz: 'ab'.repeat(32) });
-    expect(() => verificar({ historial: historialDe([]), actores: receptor(), ahora: AHORA, raizGuardada: falsa })).toThrow(/raiz/);
+    expect(() => verificar({ historial: historialDe([]), actores: receptor(), ahora: AHORA, raizGuardada: falsa })).toThrow(/la raíz tiene/);
   });
 });
 
@@ -129,7 +129,7 @@ describe('entradas malas', () => {
     ['no es JSON', 'hola', /solo se admiten/],
     ['otro formato', '{"formato":"x","eventos":[]}', /testigo\/1/],
     ['un campo de más', '{"formato":"testigo/1","eventos":[],"extra":1}', /no existe/],
-    ['demasiados eventos', `{"formato":"testigo/1","eventos":[${'1,'.repeat(10_000)}1]}`, /10000/],
+    ['demasiados eventos', `{"formato":"testigo/1","eventos":[${'1,'.repeat(10_000)}1]}`, /10,000/],
     ['un evento que no es objeto', '{"formato":"testigo/1","eventos":[1]}', /objeto/],
   ];
   it.each(malos)('%s sale como RECHAZAR con el motivo', (_, historial, motivo) => {
@@ -140,9 +140,9 @@ describe('entradas malas', () => {
 
   const bueno = () => firmar(cosecha());
   it.each([
-    ['gramos negativos', { salidas: [{ lote: 'A', gramos: -1 }] }, /gramos/],
-    ['cero gramos', { salidas: [{ lote: 'A', gramos: 0 }] }, /gramos/],
-    ['gramos como texto', { salidas: [{ lote: 'A', gramos: '5' }] }, /gramos/],
+    ['gramos negativos', { salidas: [{ lote: 'A', gramos: -1 }] }, /el peso tiene/],
+    ['cero gramos', { salidas: [{ lote: 'A', gramos: 0 }] }, /el peso tiene/],
+    ['gramos como texto', { salidas: [{ lote: 'A', gramos: '5' }] }, /el peso tiene/],
     ['un lote con letras que se confunden', { salidas: [{ lote: 'А', gramos: 1 }] }, /lote/],
     ['un lote repetido en la lista', { salidas: [{ lote: 'A', gramos: 1 }, { lote: 'A', gramos: 1 }] }, /ya está/],
     ['una fecha que no existe', { fecha: '2026-02-30T00:00:00Z' }, /exista/],

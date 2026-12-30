@@ -1,3 +1,4 @@
+import { fechaCorta, numero } from './escribir.ts';
 import { firmaValida } from './firma.ts';
 import {
   escribirRegistro, hojaDe, instante, leerEvento, leerHistorial, leerReceptor, leerRegistro, mensajeAFirmar,
@@ -112,7 +113,7 @@ function revisarFirmas(eventos: readonly Evento[], receptor: Receptor, anotar: A
     if (!actor.claves.filter((k) => !vigente(k)).some(corresponde)) {
       anotar('RECHAZAR', 'firma', i, `la firma no corresponde a "${e.actor}" y a lo que dice el evento`, 'El evento cambió después de firmarse o lo firmó otro: pide el original.');
     } else {
-      anotar('RECHAZAR', 'clave_vigencia', i, `la clave de "${e.actor}" no estaba vigente el ${e.fecha}`, 'Pide que lo firmen con la clave vigente en esa fecha.');
+      anotar('RECHAZAR', 'clave_vigencia', i, `la clave de "${e.actor}" no estaba vigente el ${fechaCorta(e.fecha)}`, 'Pide que lo firmen con la clave vigente en esa fecha.');
     }
   });
   avance?.(eventos.length, eventos.length);
@@ -129,14 +130,14 @@ function compararRaiz(hojas: string[], guardada: Registro | undefined, anotar: A
   }
   const { eventos: n, raiz } = guardada;
   if (n > hojas.length) {
-    anotar('RECHAZAR', 'historia_recortada', null, `antes había ${n} eventos y ahora hay ${hojas.length}`, 'Quitaron eventos: pide el historial completo.');
+    anotar('RECHAZAR', 'historia_recortada', null, `antes había ${numero(n)} eventos y ahora hay ${numero(hojas.length)}`, 'Quitaron eventos: pide el historial completo.');
     return;
   }
   if (verificaConsistencia(n, raiz, hojas.length, raizMerkle(hojas), pruebaConsistencia(n, hojas))) return;
   const primera = guardada.hojas?.findIndex((h, i) => h !== hojas[i]);
   anotar(
     'RECHAZAR', 'historia_cambiada', primera === undefined || primera < 0 ? null : primera,
-    primera === undefined || primera < 0 ? `alguno de los primeros ${n} eventos no es el que guardaste` : `el evento ${primera + 1} no es el que guardaste en esa posición`,
+    primera === undefined || primera < 0 ? `alguno de los primeros ${numero(n)} eventos no es el que guardaste` : `el evento ${primera + 1} no es el que guardaste en esa posición`,
     'La historia se reescribió: no la aceptes sin el archivo anterior y una explicación.',
   );
 }

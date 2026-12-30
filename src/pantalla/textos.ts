@@ -1,8 +1,7 @@
-import type { Evento, Tipo } from '../nucleo/indice.ts';
+import { fechaCorta, type Evento, type Tipo } from '../nucleo/indice.ts';
 
-export const NOMBRE: Record<Tipo, string> = {
-  COSECHA: 'Cosecha', ACOPIO: 'Acopio', TRANSFORMACION: 'Transformación', DESPACHO: 'Despacho', RECEPCION: 'Recepción', CORRECCION: 'Corrección',
-};
+export { NOMBRE_TIPO as NOMBRE, numero, peso } from '../nucleo/indice.ts';
+
 export const CORTO: Record<Tipo, string> = {
   COSECHA: 'Cosecha', ACOPIO: 'Acopio', TRANSFORMACION: 'Proceso', DESPACHO: 'Envío', RECEPCION: 'Llegada', CORRECCION: 'Cambio',
 };
@@ -18,7 +17,8 @@ const REGLAS: Record<string, string> = {
   recepcion_sin_despacho: 'Llegó sin haber salido', recepcion_parcial: 'Recepción incompleta', recepcion_tolerancia: 'El peso no llega completo',
   excedente_acumulado: 'El peso creció en el camino', mezcla: 'Productos mezclados', lote_repetido: 'Código de lote repetido',
   id_repetido: 'Evento repetido', forma: 'Entradas y salidas que no sirven', cosecha_procesada: 'Cosecha de algo ya procesado',
-  sin_rendimiento: 'No declaraste ese rendimiento',
+  sin_rendimiento: 'No declaraste ese rendimiento', producto_desconocido: 'Ese producto no está en tu lista',
+  raiz_vacia: 'La raíz que guardaste está vacía',
 };
 export const frase = (t: string) => {
   const sin = t.replace(/^evento \d+: /, '');
@@ -26,6 +26,5 @@ export const frase = (t: string) => {
 };
 export const titulo = (regla: string) => REGLAS[regla] ?? regla.replaceAll('_', ' ');
 
-export const numero = (n: number) => n.toLocaleString('es-PE');
-export const fecha = (e: Evento) => `${e.fecha.slice(8, 10)}/${e.fecha.slice(5, 7)}/${e.fecha.slice(0, 4)} ${e.fecha.slice(11, 16)}`;
+export const fecha = (e: Evento) => fechaCorta(e.fecha);
 export const huella = (h: string | null | undefined) => (h ? `${h.slice(0, 8)}…${h.slice(-6)}` : '—');

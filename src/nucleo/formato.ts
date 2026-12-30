@@ -1,4 +1,5 @@
 import { canonico, ErrorDeEntrada, leerJson, limpio, type Objeto, type Valor } from './json.ts';
+import { numero } from './escribir.ts';
 import { claveUtilizable } from './firma.ts';
 import { hashHoja, raizMerkle } from './merkle.ts';
 
@@ -42,8 +43,18 @@ function mostrar(valor: unknown): string {
   return limpio(JSON.stringify(valor));
 }
 
+const NOMBRES: Record<string, string> = {
+  formato: 'el formato del archivo', eventos: 'la lista de eventos', id: 'el código', tipo: 'el tipo', fecha: 'la fecha', actor: 'quién firma',
+  entradas: 'lo que entra', salidas: 'lo que sale', producto: 'el producto', corrige: 'el evento que corrige', motivo: 'el motivo',
+  clave: 'la clave', firma: 'la firma', lote: 'el código de lote', gramos: 'el peso', toleranciaPorMil: 'la tolerancia',
+  productos: 'la lista de productos', conversiones: 'la lista de rendimientos', actores: 'la lista de actores', de: 'el producto de origen',
+  a: 'el producto que sale', maximoPorMil: 'el rendimiento máximo', nombre: 'el nombre', claves: 'la lista de claves',
+  publica: 'la clave pública', desde: 'la fecha de inicio', hasta: 'la fecha de fin', raiz: 'la raíz', hojas: 'la lista de huellas', nota: 'la nota',
+};
+
 function falla(donde: string, campo: string, valor: unknown, como: string): never {
-  const que = valor === undefined ? `falta "${campo}"` : `"${campo}" tiene ${mostrar(valor)}`;
+  const nombre = NOMBRES[campo] ?? `"${campo}"`;
+  const que = valor === undefined ? `falta ${nombre}` : `${nombre} tiene ${mostrar(valor)}`;
   throw new ErrorDeEntrada(`${donde}: ${que}; ${como}`);
 }
 
@@ -79,12 +90,12 @@ function entero(c: Campos, campo: string, donde: string, min: number, max: numbe
   const v = c[campo];
   return typeof v === 'number' && Number.isInteger(v) && v >= min && v <= max
     ? v
-    : falla(donde, campo, v, `va un entero entre ${min} y ${max}`);
+    : falla(donde, campo, v, `va un entero entre ${numero(min)} y ${numero(max)}`);
 }
 
 function lista(c: Campos, campo: string, donde: string, max: number): Valor[] {
   const v = c[campo];
-  return Array.isArray(v) && v.length <= max ? v : falla(donde, campo, Array.isArray(v) ? `${v.length} elementos` : v, `va una lista de ${max} como máximo`);
+  return Array.isArray(v) && v.length <= max ? v : falla(donde, campo, Array.isArray(v) ? `${numero(v.length)} elementos` : v, `va una lista de ${numero(max)} como máximo`);
 }
 
 /** Así se comparan los productos: en minúsculas, sin tildes y con los espacios juntos. */
@@ -201,7 +212,7 @@ export function leerReceptor(entrada: string | Uint8Array): Receptor {
       duenos.set(publica, id);
       const desde = fecha(q, 'desde', sitio);
       const hasta = q.hasta === undefined ? Infinity : fecha(q, 'hasta', sitio);
-      if (hasta < desde) falla(sitio, 'hasta', q.hasta, 'es anterior a "desde"; corrige una de las dos');
+      if (hasta < desde) falla(sitio, 'hasta', q.hasta, 'es anterior a la fecha de inicio; corrige una de las dos');
       return { publica, desde, hasta };
     });
     actores.set(id, { id, claves, ...(o.nombre !== undefined && { nombre: libre(o, 'nombre', sitio) }) });

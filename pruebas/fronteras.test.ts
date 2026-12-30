@@ -60,7 +60,7 @@ describe('archivo de actores', () => {
   it.each([
     ['una conversión repetida', { conversiones: [conversion, { ...conversion, a: 'Pergamino', maximoPorMil: 900 }] }, /ya está declarada/],
     ['un actor repetido', { actores: [ana(), ana()] }, /ya está en la lista/],
-    ['un "hasta" anterior a "desde"', { actores: [{ id: 'ana', claves: [{ ...ana().claves[0], hasta: '2025-01-01T00:00:00Z' }] }] }, /anterior a "desde"/],
+    ['un "hasta" anterior a "desde"', { actores: [{ id: 'ana', claves: [{ ...ana().claves[0], hasta: '2025-01-01T00:00:00Z' }] }] }, /anterior a la fecha de inicio/],
   ])('rechaza %s', (_, cambios, motivo) => {
     expect(() => revisar([cosecha()], { actores: receptor(cambios) })).toThrow(motivo);
   });

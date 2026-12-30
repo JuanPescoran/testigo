@@ -10,7 +10,7 @@ describe('rendimiento', () => {
     expect(reglas(revisar([cosecha(), secar(20_001)]))).toEqual(['rendimiento']);
     const informe = revisar([cosecha(), secar(25_000)]);
     expect(informe.resultado).toBe('RECHAZAR');
-    expect(informe.hallazgos[0]).toMatchObject({ evento: 'e2', regla: 'rendimiento', dato: 'salen 25000 g de 100000 g; tu máximo es 20000 g' });
+    expect(informe.hallazgos[0]).toMatchObject({ evento: 'e2', regla: 'rendimiento', dato: 'salen 25 kg de 100 kg; tu máximo es 20 kg' });
   });
   it('una conversión que no declaraste no pasa sola', () => {
     const informe = revisar([cosecha(), paso('TRANSFORMACION', 'A', 100_000, 'B', 90_000, { producto: 'verde' })]);
@@ -106,7 +106,7 @@ describe('correcciones', () => {
     const informe = revisar([cosecha(), secar(25_000), corregir(19_000)]);
     expect([informe.resultado, reglas(informe)]).toEqual(['ACEPTAR', ['correccion']]);
     expect(informe.eventos[1]!.salidas[0]!.gramos).toBe(25_000);
-    expect(informe.hallazgos.find((h) => h.regla === 'correccion')!.dato).toContain('sale B 25000 g');
+    expect(informe.hallazgos.find((h) => h.regla === 'correccion')!.dato).toContain('sale B 25 kg');
   });
   it('las reglas se aplican a lo corregido', () => {
     expect(reglas(revisar([cosecha(), secar(19_000), corregir(25_000)]))).toEqual(['rendimiento', 'correccion_sube']);

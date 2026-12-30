@@ -1,3 +1,4 @@
+import { fechaCorta, NOMBRE_TIPO, peso, porcentaje } from './escribir.ts';
 import { comparable, instante, type Cantidad, type Evento, type Receptor, type Tipo } from './formato.ts';
 
 export type Severidad = 'RECHAZAR' | 'REVISAR' | 'AVISO';
@@ -24,7 +25,7 @@ const liberaProducto = (antes: Vigente, ahora: Vigente) =>
   lotes(antes.salidas) !== lotes(ahora.salidas) ||
   ahora.salidas.some((x) => x.gramos > gramosDe(antes.salidas, x.lote)) ||
   ahora.entradas.some((x) => x.gramos < gramosDe(antes.entradas, x.lote));
-const detalle = (v: Vigente) => [...v.entradas.map((x) => `entra ${x.lote} ${x.gramos} g`), ...v.salidas.map((x) => `sale ${x.lote} ${x.gramos} g`)].join(', ');
+const detalle = (v: Vigente) => [...v.entradas.map((x) => `entra ${x.lote} ${peso(x.gramos)}`), ...v.salidas.map((x) => `sale ${x.lote} ${peso(x.gramos)}`)].join(', ');
 const formaValida = (tipo: Tipo, v: Vigente) => v.salidas.length > 0 && (tipo === 'COSECHA' ? v.entradas.length === 0 : v.entradas.length > 0);
 
 /** Aplica cada corrección sobre su original: cambia lo que se calcula, no lo que se ve. */
@@ -33,7 +34,7 @@ function corregir(eventos: readonly Evento[], anotar: Anotar): Map<number, Vigen
   const vigentes = new Map<number, Vigente>();
   eventos.forEach((e, i) => {
     if (posiciones.has(e.id)) {
-      anotar('RECHAZAR', 'id_repetido', i, `el id "${e.id}" ya se usó`, 'Pide el historial con un id distinto por evento.');
+      anotar('RECHAZAR', 'id_repetido', i, `el código de evento "${e.id}" ya se usó`, 'Pide el historial con un código distinto por evento.');
       return;
     }
     posiciones.set(e.id, i);
@@ -44,7 +45,7 @@ function corregir(eventos: readonly Evento[], anotar: Anotar): Map<number, Vigen
       : original.tipo === 'CORRECCION' ? `"${e.corrige}" es otra corrección; apunta al evento original`
       : original.actor !== e.actor ? `"${e.actor}" corrige un evento de "${original.actor}"`
       : instante(e.fecha)! < instante(original.fecha)! ? 'la corrección tiene fecha anterior al original'
-      : !formaValida(original.tipo, e) ? `las entradas y salidas no sirven para un evento ${original.tipo}`
+      : !formaValida(original.tipo, e) ? `las entradas y salidas no sirven para un evento de ${NOMBRE_TIPO[original.tipo].toLowerCase()}`
       : null;
     if (problema) {
       anotar('RECHAZAR', 'correccion', i, problema, 'La corrección la firma el mismo actor y apunta al evento original.');
@@ -71,15 +72,15 @@ export function aplicarReglas(eventos: readonly Evento[], receptor: Receptor, ah
 
   eventos.forEach((e, i) => {
     const t = instante(e.fecha)!;
-    if (t < anterior) anotar('REVISAR', 'orden_fechas', i, `${e.fecha} es anterior al evento que va antes`, 'Pregunta por qué se anotó fuera de orden.');
+    if (t < anterior) anotar('REVISAR', 'orden_fechas', i, `${fechaCorta(e.fecha)} es anterior al evento que va antes`, 'Pregunta por qué se anotó fuera de orden.');
     anterior = t;
-    if (t > ahora) anotar('REVISAR', 'fecha_futura', i, `${e.fecha} todavía no llega`, 'Revisa la fecha del evento y la de tu equipo.');
+    if (t > ahora) anotar('REVISAR', 'fecha_futura', i, `${fechaCorta(e.fecha)} todavía no llega`, 'Revisa la fecha del evento y la de tu equipo.');
     if (e.tipo === 'CORRECCION') return;
 
     const v = vigentes.get(i) ?? e;
     const rechazar = (regla: string, dato: string, queHacer: string) => anotar('RECHAZAR', regla, i, dato, queHacer);
     if (!formaValida(e.tipo, v)) {
-      rechazar('forma', `${e.tipo} con ${v.entradas.length} entradas y ${v.salidas.length} salidas`, 'La cosecha solo tiene salidas; los demás, entradas y salidas.');
+      rechazar('forma', `${NOMBRE_TIPO[e.tipo].toLowerCase()} con ${v.entradas.length} entradas y ${v.salidas.length} salidas`, 'La cosecha solo tiene salidas; los demás, entradas y salidas.');
     }
 
     const productos = new Set<string>();
@@ -93,12 +94,12 @@ export function aplicarReglas(eventos: readonly Evento[], receptor: Receptor, ah
       if (l.producto) productos.add(l.producto);
       if (t < l.nace) rechazar('fecha_lote', `usa "${lote}" con fecha anterior a la de su creación`, 'Pregunta cuál de las dos fechas está mal.');
       if (gramos > l.saldo) {
-        rechazar('lote_gastado', `saca ${gramos} g de "${lote}" y solo quedan ${l.saldo} g`, 'Ese producto ya se usó o nunca existió: pide la explicación.');
+        rechazar('lote_gastado', `saca ${peso(gramos)} de "${lote}" y solo quedan ${peso(l.saldo)}`, 'Ese producto ya se usó o nunca existió: pide la explicación.');
       }
       if (l.enTransito && e.tipo !== 'RECEPCION') rechazar('en_transito', `"${lote}" está despachado y sin recibir`, 'Falta la recepción de ese despacho.');
       if (!l.enTransito && e.tipo === 'RECEPCION') rechazar('recepcion_sin_despacho', `"${lote}" no viene de un despacho`, 'Una recepción solo recibe lo despachado.');
       if (e.tipo === 'RECEPCION' && gramos < l.saldo) {
-        rechazar('recepcion_parcial', `recibe ${gramos} g de los ${l.saldo} g despachados en "${lote}"`, 'La recepción declara todo lo despachado; la merma va en las salidas.');
+        rechazar('recepcion_parcial', `recibe ${peso(gramos)} de los ${peso(l.saldo)} despachados en "${lote}"`, 'La recepción declara todo lo despachado; la merma va en las salidas.');
       }
       const usado = Math.min(gramos, l.saldo);
       if (l.saldo > 0) {
@@ -114,7 +115,7 @@ export function aplicarReglas(eventos: readonly Evento[], receptor: Receptor, ah
     const declarado = e.producto === undefined ? undefined : comparable(e.producto);
     const producto = declarado ?? origen;
     if (declarado !== undefined && !receptor.productos.has(declarado)) {
-      anotar('REVISAR', 'producto_desconocido', i, `"${e.producto}" no está entre tus productos`, 'Revisa cómo está escrito o agrégalo a "productos" o "conversiones" de tu archivo de actores.');
+      anotar('REVISAR', 'producto_desconocido', i, `"${e.producto}" no está entre tus productos`, 'Revisa cómo está escrito o agrégalo a la lista de productos de tu archivo de actores.');
     }
     const entra = suma(v.entradas);
     const sale = suma(v.salidas);
@@ -128,21 +129,21 @@ export function aplicarReglas(eventos: readonly Evento[], receptor: Receptor, ah
       if (maximo === undefined) {
         anotar('REVISAR', 'sin_rendimiento', i, `no declaraste cuánto "${e.producto}" sale de "${origen}"`, 'Agrega la conversión a tu archivo de actores o rechaza el lote.');
       } else if (sale * 1000 > entra * maximo) {
-        rechazar('rendimiento', `salen ${sale} g de ${entra} g; tu máximo es ${Math.floor((entra * maximo) / 1000)} g`, 'Pide el peso real o el origen del producto que sobra.');
+        rechazar('rendimiento', `salen ${peso(sale)} de ${peso(entra)}; tu máximo es ${peso(Math.floor((entra * maximo) / 1000))}`, 'Pide el peso real o el origen del producto que sobra.');
       }
     }
 
     if (e.tipo === 'RECEPCION') {
       if (Math.abs(sale - entra) * 1000 > entra * receptor.toleranciaPorMil) {
-        rechazar('recepcion_tolerancia', `llegaron ${sale} g y se despacharon ${entra} g; la tolerancia es ${receptor.toleranciaPorMil} por mil`, 'Vuelve a pesar y revisa el transporte.');
+        rechazar('recepcion_tolerancia', `llegaron ${peso(sale)} y se despacharon ${peso(entra)}; tu tolerancia es ${porcentaje(receptor.toleranciaPorMil)}`, 'Vuelve a pesar y revisa el transporte.');
       }
       exceso = Math.max(0, exceso + sale - entra);
       const dentro = Math.abs(sale - entra) * 1000 <= entra * receptor.toleranciaPorMil;
       if (dentro && exceso * 1000 > sale * receptor.toleranciaPorMil + 0.001) {
-        anotar('REVISAR', 'excedente_acumulado', i, `sumando las recepciones desde la cosecha, este lote trae ${Math.round(exceso)} g sin origen`, 'Revisa las balanzas de los tramos anteriores.');
+        anotar('REVISAR', 'excedente_acumulado', i, `sumando las recepciones desde la cosecha, este lote trae ${peso(Math.round(exceso))} sin origen`, 'Revisa las balanzas de los tramos anteriores.');
       }
     } else if (e.tipo !== 'COSECHA' && sale > entra) {
-      rechazar('suma', `salen ${sale} g y entraron ${entra} g`, 'Las salidas no pueden pesar más que las entradas.');
+      rechazar('suma', `salen ${peso(sale)} y entraron ${peso(entra)}`, 'Las salidas no pueden pesar más que las entradas.');
     }
 
     const base = e.tipo === 'RECEPCION' ? sale : Math.max(entra, sale);
