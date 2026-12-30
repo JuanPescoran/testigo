@@ -151,7 +151,7 @@ export function App() {
             {informe && actual ? (
               <Arbol informe={informe} nodo={actual.nodo} elegida={elegida} alElegir={elegir} />
             ) : (
-              <Vacio mios={mios} recibir={recibir} />
+              <Vacio mios={mios} recibir={recibir} repetir={mios.historial && mios.actores && !avance ? () => revisar(mios, null) : null} />
             )}
             {avance && <Cargando {...avance} cancelar={cancelar} />}
             {encima && <div className="soltar">Suelta aquí tus archivos</div>}
@@ -219,18 +219,20 @@ export function App() {
           </>
         )}
 
-        <section className="bloque">
-          <h2>Sin blockchain: tú guardas la prueba</h2>
-          <p>Tú decides en quién confías con tu archivo de actores y guardas tu propia raíz. Con eso se nota si un evento cambió después de que lo viste. Una cadena de bloques tampoco sabría si el peso anotado fue el real.</p>
-        </section>
-        <section className="bloque">
-          <h2>Lo que Testigo no puede saber</h2>
-          <ul>
-            <li>Si lo anotado pasó de verdad: un firmante puede mentir dentro de los márgenes.</li>
-            <li>La primera vez que recibes a alguien no hay raíz con qué comparar.</li>
-            <li>Alguien puede mostrar historias distintas a dos personas; solo se nota si comparan raíces.</li>
-            <li>No es certificación legal ni de origen.</li>
-          </ul>
+        <section className="bloque par">
+          <article>
+            <h2>Sin blockchain: tú guardas la prueba</h2>
+            <p>Tú decides en quién confías con tu archivo de actores y guardas tu propia raíz. Con eso se nota si un evento cambió después de que lo viste. Una cadena de bloques tampoco sabría si el peso anotado fue el real.</p>
+          </article>
+          <article>
+            <h2>Lo que Testigo no puede saber</h2>
+            <ul>
+              <li>Si lo anotado pasó de verdad: un firmante puede mentir dentro de los márgenes.</li>
+              <li>La primera vez que recibes a alguien no hay raíz con qué comparar.</li>
+              <li>Alguien puede mostrar historias distintas a dos personas; solo se nota si comparan raíces.</li>
+              <li>No es certificación legal ni de origen.</li>
+            </ul>
+          </article>
         </section>
       </main>
     </>
@@ -250,7 +252,7 @@ function Cielo() {
   );
 }
 
-function Vacio({ mios, recibir }: { mios: Mios; recibir: (f: File[], p?: Papel) => void }) {
+function Vacio({ mios, recibir, repetir }: { mios: Mios; recibir: (f: File[], p?: Papel) => void; repetir: (() => void) | null }) {
   return (
     <div className="vacio">
       <svg viewBox="-70 -40 140 80" width="140" height="80"><Ojo x={0} y={0} resultado={null} /></svg>
@@ -261,6 +263,7 @@ function Vacio({ mios, recibir }: { mios: Mios; recibir: (f: File[], p?: Papel) 
           <input type="file" accept=".json,application/json" aria-label={nombre} onChange={(e) => { if (e.target.files?.length) recibir([...e.target.files], papel); e.target.value = ''; }} />
         </label>
       ))}
+      {repetir && <button type="button" className="boton chico" onClick={repetir}>Revisar estos archivos</button>}
       <a className="molde" download="actores-de-ejemplo.json" href={`data:application/json,${encodeURIComponent(crudos['../../ejemplos/actores.json']!)}`}>
         ¿Sin archivo de actores? Baja la forma de uno
       </a>
@@ -322,6 +325,17 @@ function Ficha({ actual, posicion, prueba, ocupado, cerrar, cambiar }: PropsFich
   );
 }
 
+function Sello({ raiz }: { raiz: string }) {
+  return (
+    <div className="sello" aria-hidden="true">
+      {raiz.match(/../g)!.map((byte, i) => {
+        const v = parseInt(byte, 16);
+        return <i key={i} style={{ background: `hsl(${70 + (v % 90)} 70% ${22 + (v >> 3)}%)`, rotate: `${(v % 8) * 45}deg` }} />;
+      })}
+    </div>
+  );
+}
+
 function Detalle({ informe, ensayo, elegir }: { informe: Informe; ensayo: boolean; elegir: (i: number) => void }) {
   const [tope, ampliar] = useState(20);
   const estados = estadosDe(informe);
@@ -359,7 +373,8 @@ function Detalle({ informe, ensayo, elegir }: { informe: Informe; ensayo: boolea
       {informe.raiz && (
         <section className="bloque">
           <h2>Guarda la raíz: delata cambios futuros</h2>
-          <p><code className="raiz">{informe.raiz}</code></p>
+          <Sello raiz={informe.raiz} />
+          <p><code>{informe.raiz}</code></p>
           {guardable ? (
             <a className="boton fuerte" download="raiz.json" href={`data:application/json,${encodeURIComponent(escribirRegistro({ eventos: informe.hojas.length, raiz: informe.raiz, hojas: informe.hojas }))}`}>Guardar la raíz</a>
           ) : (

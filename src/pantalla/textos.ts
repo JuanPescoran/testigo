@@ -20,7 +20,10 @@ const REGLAS: Record<string, string> = {
   id_repetido: 'Evento repetido', forma: 'Entradas y salidas que no sirven', cosecha_procesada: 'Cosecha de algo ya procesado',
   sin_rendimiento: 'No declaraste ese rendimiento',
 };
-export const frase = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+export const frase = (t: string) => {
+  const sin = t.replace(/^evento \d+: /, '');
+  return sin.charAt(0).toUpperCase() + sin.slice(1);
+};
 export const titulo = (regla: string) => REGLAS[regla] ?? regla.replaceAll('_', ' ');
 
 export const numero = (n: number) => n.toLocaleString('es-PE');

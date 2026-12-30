@@ -22,7 +22,7 @@ export function Ojo({ x, y, resultado }: { x: number; y: number; resultado: Info
   const clase = resultado === 'ACEPTAR' ? 'abierto' : resultado === 'REVISAR' ? 'medio' : resultado === 'RECHAZAR' ? 'cerrado' : 'dormido';
   return (
     <g className={`ojo ${clase}`} transform={`translate(${x} ${y})`} aria-hidden="true">
-      <circle r="66" className="halo" />
+      <circle r="46" className="halo" />
       <path className="cuenca" d="M-44 0C-26-30 26-30 44 0C26 30-26 30-44 0Z" />
       <g className="iris">
         <circle r="15" className="bola" />
