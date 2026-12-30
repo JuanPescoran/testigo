@@ -107,6 +107,7 @@ function ejecutar(argumentos: string[]): number {
   }
 
   if (comando === 'raiz') {
+    if (o.desde && o.salida) throw new ErrorDeEntrada('usa --desde o --salida, no los dos a la vez');
     const registro = registroDe(historial);
     console.log(`${registro.eventos} eventos · raíz ${registro.raiz}`);
     if (o.desde) return compararCon(leerRegistro(leer(o.desde)), registro);
