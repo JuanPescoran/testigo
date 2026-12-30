@@ -177,7 +177,7 @@ export function leerReceptor(entrada: string | Uint8Array): Receptor {
     const o = objeto(v, sitio, ['id', 'nombre', 'claves']);
     const id = identificador(o, 'id', sitio);
     if (actores.has(id)) falla(sitio, 'id', id, 'ese actor ya está en la lista');
-    const claves = lista(o, 'claves', sitio, 100).map((k) => {
+    const claves = lista(o, 'claves', sitio, 10).map((k) => {
       const q = objeto(k, sitio, ['publica', 'desde', 'hasta']);
       const publica = cumple(q, 'publica', sitio, HEX64, 'van 64 caracteres hexadecimales en minúscula');
       if (!claveUtilizable(publica)) falla(sitio, 'publica', publica, 'no es una clave Ed25519 segura; genera otra');

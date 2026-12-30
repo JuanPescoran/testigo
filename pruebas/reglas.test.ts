@@ -39,6 +39,12 @@ describe('cantidades y lotes', () => {
   });
 });
 
+describe('cosecha', () => {
+  it('pide revisar si se cosecha algo que solo sale de una transformación', () => {
+    expect(reglas(revisar([{ ...cosecha(), producto: 'pergamino' }]))).toEqual(['cosecha_procesada']);
+  });
+});
+
 describe('despacho y recepción', () => {
   const despacho = paso('DESPACHO', 'A', 100_000, 'G', 100_000);
   const recibe = (llega: number, g = 100_000) => paso('RECEPCION', 'G', g, 'R', llega, { actor: 'beto' });
@@ -55,6 +61,16 @@ describe('despacho y recepción', () => {
   it('no deja usar lo que sigue en camino ni recibir lo que no se despachó', () => {
     expect(reglas(revisar([cosecha(), despacho, paso('ACOPIO', 'G', 1, 'Z', 1)]))).toEqual(['en_transito']);
     expect(reglas(revisar([cosecha(), paso('RECEPCION', 'A', 100_000, 'R', 100_000)]))).toEqual(['recepcion_sin_despacho']);
+  });
+  it('repartir en lotes chicos no borra el excedente', () => {
+    const partes = Array.from({ length: 100 }, (_, i) => ({ lote: `p${i}`, gramos: 1004 }));
+    const informe = revisar([
+      cosecha(), despacho, recibe(100_400),
+      { tipo: 'ACOPIO', entradas: c('R', 100_400), salidas: partes },
+      { tipo: 'DESPACHO', entradas: partes, salidas: c('G2', 100_400) },
+      paso('RECEPCION', 'G2', 100_400, 'R2', 100_800),
+    ]);
+    expect(reglas(informe)).toEqual(['excedente_acumulado']);
   });
   it('avisa si el peso crece tramo a tramo dentro de la tolerancia', () => {
     const informe = revisar([
@@ -81,6 +97,10 @@ describe('correcciones', () => {
   });
   it('una corrección que sube cantidades no pasa sola', () => {
     expect(revisar([cosecha(), secar(18_000), corregir(19_000)]).resultado).toBe('REVISAR');
+  });
+  it('bajar una entrada libera producto: tampoco pasa sola', () => {
+    const informe = revisar([cosecha(), secar(19_000), corregir(9_000, { entradas: c('A', 50_000) })]);
+    expect([informe.resultado, reglas(informe)]).toEqual(['REVISAR', ['correccion_sube']]);
   });
   it.each([
     ['de otro actor', { actor: 'beto' }],

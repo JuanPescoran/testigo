@@ -103,17 +103,19 @@ function revisarFirmas(eventos: readonly Evento[], receptor: Receptor, anotar: A
     }
     const mensaje = mensajeAFirmar(e);
     const t = instante(e.fecha)!;
-    const validas = actor.claves.filter((k) => firmaValida(k.publica, mensaje, e.firma!));
-    if (validas.length === 0) {
+    const vigente = (k: { desde: number; hasta: number }) => t >= k.desde && t <= k.hasta;
+    const corresponde = (k: { publica: string }) => firmaValida(k.publica, mensaje, e.firma!);
+    if (actor.claves.filter(vigente).some(corresponde)) return;
+    if (!actor.claves.filter((k) => !vigente(k)).some(corresponde)) {
       anotar('RECHAZAR', 'firma', i, `la firma no corresponde a "${e.actor}" y a lo que dice el evento`, 'El evento cambió después de firmarse o lo firmó otro: pide el original.');
-    } else if (!validas.some((k) => t >= k.desde && t <= k.hasta)) {
+    } else {
       anotar('RECHAZAR', 'clave_vigencia', i, `la clave de "${e.actor}" no estaba vigente el ${e.fecha}`, 'Pide que lo firmen con la clave vigente en esa fecha.');
     }
   });
 }
 
 function compararRaiz(hojas: string[], guardada: Registro | undefined, anotar: Anotar): void {
-  if (!guardada) {
+  if (!guardada || guardada.eventos === 0) {
     anotar('AVISO', 'sin_raiz', null, 'no hay raíz de una vez anterior con qué comparar', 'Guarda la raíz de este historial y úsala la próxima vez.');
     return;
   }

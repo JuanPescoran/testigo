@@ -16,6 +16,14 @@ type Lote = { saldo: number; producto: string | undefined; nace: number; enTrans
 
 const suma = (c: readonly Cantidad[]) => c.reduce((total, x) => total + x.gramos, 0);
 const lotes = (c: readonly Cantidad[]) => c.map((x) => x.lote).sort().join(', ');
+const gramosDe = (c: readonly Cantidad[], lote: string) => c.find((x) => x.lote === lote)?.gramos ?? 0;
+
+/** Sube una salida, baja una entrada o cambia de lotes: cualquiera deja producto para gastar. */
+const liberaProducto = (antes: Vigente, ahora: Vigente) =>
+  lotes(antes.entradas) !== lotes(ahora.entradas) ||
+  lotes(antes.salidas) !== lotes(ahora.salidas) ||
+  ahora.salidas.some((x) => x.gramos > gramosDe(antes.salidas, x.lote)) ||
+  ahora.entradas.some((x) => x.gramos < gramosDe(antes.entradas, x.lote));
 const detalle = (v: Vigente) => [...v.entradas.map((x) => `entra ${x.lote} ${x.gramos} g`), ...v.salidas.map((x) => `sale ${x.lote} ${x.gramos} g`)].join(', ');
 const formaValida = (tipo: Tipo, v: Vigente) => v.salidas.length > 0 && (tipo === 'COSECHA' ? v.entradas.length === 0 : v.entradas.length > 0);
 
@@ -43,11 +51,11 @@ function corregir(eventos: readonly Evento[], anotar: Anotar): Map<number, Vigen
       return;
     }
     const antes = vigentes.get(j!) ?? original!;
-    const sube = suma(e.salidas) > suma(antes.salidas) || lotes(e.salidas) !== lotes(antes.salidas) || lotes(e.entradas) !== lotes(antes.entradas);
+    const sube = liberaProducto(antes, e);
     anotar(
       sube ? 'REVISAR' : 'AVISO', sube ? 'correccion_sube' : 'correccion', i,
       `corrige "${e.corrige}" (${e.motivo}). Antes: ${detalle(antes)}. Ahora: ${detalle(e)}`,
-      sube ? 'La corrección sube cantidades o cambia lotes: pide el comprobante.' : 'El original sigue visible; comprueba que el motivo te convence.',
+      sube ? 'Deja más producto para usar o cambia lotes: pide el comprobante.' : 'El original sigue visible; comprueba que el motivo te convence.',
     );
     vigentes.set(j!, { entradas: e.entradas, salidas: e.salidas });
   });
@@ -58,6 +66,7 @@ function corregir(eventos: readonly Evento[], anotar: Anotar): Map<number, Vigen
 export function aplicarReglas(eventos: readonly Evento[], receptor: Receptor, ahora: number, anotar: Anotar): void {
   const vigentes = corregir(eventos, anotar);
   const existentes = new Map<string, Lote>();
+  const procesados = new Set([...receptor.conversiones.keys()].map((par) => par.split(' ')[1]));
   let anterior = -Infinity;
 
   eventos.forEach((e, i) => {
@@ -93,7 +102,7 @@ export function aplicarReglas(eventos: readonly Evento[], receptor: Receptor, ah
       }
       const usado = Math.min(gramos, l.saldo);
       if (l.saldo > 0) {
-        const parte = Math.round((l.exceso * usado) / l.saldo);
+        const parte = (l.exceso * usado) / l.saldo;
         exceso += parte;
         l.exceso -= parte;
       }
@@ -105,6 +114,10 @@ export function aplicarReglas(eventos: readonly Evento[], receptor: Receptor, ah
     const producto = e.producto ?? origen;
     const entra = suma(v.entradas);
     const sale = suma(v.salidas);
+
+    if (e.tipo === 'COSECHA' && procesados.has(e.producto)) {
+      anotar('REVISAR', 'cosecha_procesada', i, `declara "${e.producto}" como cosechado, y según tus conversiones sale de una transformación`, 'Pide los eventos anteriores a ese producto.');
+    }
 
     if (e.tipo === 'TRANSFORMACION' && origen) {
       const maximo = receptor.conversiones.get(`${origen} ${e.producto}`);
@@ -119,9 +132,9 @@ export function aplicarReglas(eventos: readonly Evento[], receptor: Receptor, ah
       if (Math.abs(sale - entra) * 1000 > entra * receptor.toleranciaPorMil) {
         rechazar('recepcion_tolerancia', `llegaron ${sale} g y se despacharon ${entra} g; la tolerancia es ${receptor.toleranciaPorMil} por mil`, 'Vuelve a pesar y revisa el transporte.');
       }
-      exceso += Math.max(0, sale - entra);
-      if (sale >= entra && exceso * 1000 > sale * receptor.toleranciaPorMil) {
-        anotar('REVISAR', 'excedente_acumulado', i, `entre varias recepciones el peso creció ${exceso} g sin origen`, 'Revisa las balanzas de los tramos anteriores.');
+      exceso = Math.max(0, exceso + sale - entra);
+      if (exceso * 1000 > sale * receptor.toleranciaPorMil) {
+        anotar('REVISAR', 'excedente_acumulado', i, `entre varias recepciones el peso creció ${Math.round(exceso)} g sin origen`, 'Revisa las balanzas de los tramos anteriores.');
       }
     } else if (e.tipo !== 'COSECHA' && sale > entra) {
       rechazar('suma', `salen ${sale} g y entraron ${entra} g`, 'Las salidas no pueden pesar más que las entradas.');
@@ -134,7 +147,7 @@ export function aplicarReglas(eventos: readonly Evento[], receptor: Receptor, ah
       }
       existentes.set(lote, {
         saldo: gramos, producto, nace: t, enTransito: e.tipo === 'DESPACHO',
-        exceso: sale > 0 ? Math.min(gramos, Math.round((exceso * gramos) / sale)) : 0,
+        exceso: sale > 0 ? Math.min(gramos, (exceso * gramos) / sale) : 0,
       });
     }
   });
