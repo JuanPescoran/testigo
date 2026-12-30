@@ -27,7 +27,7 @@ node src/cli.ts verificar historial.json --actores actores.json --guardar-raiz r
 node src/cli.ts verificar historial.json --actores actores.json --raiz-guardada raiz.json
 ```
 
-La tercera línea es la primera vez que recibes a alguien; la cuarta, las siguientes. El archivo `.clave` es privado: no lo subas ni lo envíes. `actores.json` lo armas tú, con las claves públicas que te dio cada actor por otro medio; copia la forma de `ejemplos/actores.json`.
+La tercera línea es la primera vez que recibes a alguien; la cuarta, las siguientes. El archivo `.clave` es privado: no lo subas ni lo envíes. `actores.json` lo armas tú, con las claves públicas que te dio cada actor por otro medio; copia la forma de `ejemplos/actores.json`. Tus productos son los de `conversiones` más los que pongas en `"productos"` (por ejemplo, `"productos": ["cacao en grano"]`).
 
 La salida es 0 (ACEPTAR), 1 (REVISAR) o 2 (RECHAZAR o error).
 
@@ -63,7 +63,7 @@ Si guardaste la raíz cuando había tres eventos, el historial de cinco tiene qu
 | Rendimiento de cada transformación | RECHAZAR; REVISAR si no declaraste la conversión |
 | Recepción contra despacho, con tu tolerancia | RECHAZAR; REVISAR si el peso ganado desde la cosecha pasa la tolerancia (la merma posterior lo reduce en la misma proporción) |
 | Correcciones: mismo actor y evento anterior | RECHAZAR; REVISAR si dejan más producto para usar |
-| Fechas fuera de orden, futuras, o cosecha de un producto procesado | REVISAR |
+| Fechas fuera de orden, futuras, o cosecha de un producto procesado | REVISAR |\n| Producto que no está en tu lista (se compara sin distinguir mayúsculas, tildes ni espacios de más) | REVISAR |
 | Raíz que guardaste | RECHAZAR |
 
 ## Por qué no usa blockchain

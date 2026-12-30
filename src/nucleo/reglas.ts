@@ -1,4 +1,4 @@
-import { instante, type Cantidad, type Evento, type Receptor, type Tipo } from './formato.ts';
+import { comparable, instante, type Cantidad, type Evento, type Receptor, type Tipo } from './formato.ts';
 
 export type Severidad = 'RECHAZAR' | 'REVISAR' | 'AVISO';
 export type Hallazgo = {
@@ -66,7 +66,7 @@ function corregir(eventos: readonly Evento[], anotar: Anotar): Map<number, Vigen
 export function aplicarReglas(eventos: readonly Evento[], receptor: Receptor, ahora: number, anotar: Anotar): void {
   const vigentes = corregir(eventos, anotar);
   const existentes = new Map<string, Lote>();
-  const procesados = new Set([...receptor.conversiones.keys()].map((par) => par.split(' ')[1]));
+  const procesados = new Set([...receptor.conversiones.keys()].map((par) => par.split('\n')[1]));
   let anterior = -Infinity;
 
   eventos.forEach((e, i) => {
@@ -111,16 +111,20 @@ export function aplicarReglas(eventos: readonly Evento[], receptor: Receptor, ah
 
     if (productos.size > 1) rechazar('mezcla', `junta productos distintos: ${[...productos].join(', ')}`, 'Separa un evento por producto.');
     const origen = productos.size === 1 ? [...productos][0] : undefined;
-    const producto = e.producto ?? origen;
+    const declarado = e.producto === undefined ? undefined : comparable(e.producto);
+    const producto = declarado ?? origen;
+    if (declarado !== undefined && !receptor.productos.has(declarado)) {
+      anotar('REVISAR', 'producto_desconocido', i, `"${e.producto}" no está entre tus productos`, 'Revisa cómo está escrito o agrégalo a "productos" o "conversiones" de tu archivo de actores.');
+    }
     const entra = suma(v.entradas);
     const sale = suma(v.salidas);
 
-    if (e.tipo === 'COSECHA' && procesados.has(e.producto)) {
+    if (e.tipo === 'COSECHA' && procesados.has(declarado)) {
       anotar('REVISAR', 'cosecha_procesada', i, `declara "${e.producto}" como cosechado, y según tus conversiones sale de una transformación`, 'Pide los eventos anteriores a ese producto.');
     }
 
     if (e.tipo === 'TRANSFORMACION' && origen) {
-      const maximo = receptor.conversiones.get(`${origen} ${e.producto}`);
+      const maximo = receptor.conversiones.get(`${origen}\n${declarado}`);
       if (maximo === undefined) {
         anotar('REVISAR', 'sin_rendimiento', i, `no declaraste cuánto "${e.producto}" sale de "${origen}"`, 'Agrega la conversión a tu archivo de actores o rechaza el lote.');
       } else if (sale * 1000 > entra * maximo) {

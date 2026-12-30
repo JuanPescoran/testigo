@@ -8,6 +8,7 @@
 | Lector de JSON propio | `JSON.parse` acepta claves repetidas (gana la última) y lee `1.0` como entero | Validar después de `JSON.parse`: el dato ya se perdió |
 | Identificadores en ASCII | Dos lotes que se ven iguales con letras de otro alfabeto permitirían gastar dos veces | Unicode libre con normalización |
 | Las reglas y el rendimiento van en el archivo de actores | Los pone quien recibe; nunca el historial | Que el evento declare su rendimiento |
+| Los productos se comparan normalizados y solo valen los de la lista de quien recibe | Con "Pergamino" se saltaba una regla sin que se viera | Exigir el nombre letra por letra |
 | El producto se declara al cosechar y al transformar | Sin producto no se sabe qué rendimiento aplicar | Deducirlo del código de lote |
 | El archivo de orden manda en el árbol | La raíz depende del orden | Ordenar por fecha: permitiría reacomodar sin que se note |
 | La raíz guardada puede llevar las hojas | Con solo la raíz se sabe que algo cambió; con las hojas, cuál evento | Guardar el historial entero |

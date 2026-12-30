@@ -22,6 +22,7 @@ export type Actor = { id: string; nombre?: string; claves: { publica: string; de
 export type Receptor = {
   toleranciaPorMil: number;
   conversiones: Map<string, number>;
+  productos: Set<string>;
   actores: Map<string, Actor>;
 };
 export type Registro = { eventos: number; raiz: string; hojas?: string[] };
@@ -86,6 +87,15 @@ function lista(c: Campos, campo: string, donde: string, max: number): Valor[] {
   return Array.isArray(v) && v.length <= max ? v : falla(donde, campo, Array.isArray(v) ? `${v.length} elementos` : v, `va una lista de ${max} como máximo`);
 }
 
+/** Así se comparan los productos: en minúsculas, sin tildes y con los espacios juntos. */
+export const comparable = (nombre: string) =>
+  nombre.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/\s+/g, ' ').trim();
+
+function producto(c: Campos, campo: string, donde: string): string {
+  const v = libre(c, campo, donde);
+  return v.length <= 64 && comparable(v) !== '' ? v : falla(donde, campo, v, 'escribe el nombre del producto en 64 caracteres como máximo');
+}
+
 /** Milisegundos desde 1970 de una fecha con zona, o null si no es una fecha que exista. */
 export function instante(texto: string): number | null {
   const m = FECHA.exec(texto);
@@ -134,7 +144,7 @@ export function leerEvento(valor: unknown, donde: string): Evento {
     entradas: cantidades(c, 'entradas', donde),
     salidas: cantidades(c, 'salidas', donde),
   };
-  if (conProducto) evento.producto = identificador(c, 'producto', donde);
+  if (conProducto) evento.producto = producto(c, 'producto', donde);
   if (esCorreccion) {
     evento.corrige = identificador(c, 'corrige', donde);
     evento.motivo = libre(c, 'motivo', donde);
@@ -161,16 +171,21 @@ export function leerHistorial(entrada: string | Uint8Array): Historial {
 /** Lee el archivo de quien recibe: actores con sus claves, conversiones y tolerancia. */
 export function leerReceptor(entrada: string | Uint8Array): Receptor {
   const donde = 'archivo de actores';
-  const c = objeto(leerJson(entrada, donde), donde, ['formato', 'nota', 'toleranciaPorMil', 'conversiones', 'actores']);
+  const c = objeto(leerJson(entrada, donde), donde, ['formato', 'nota', 'toleranciaPorMil', 'productos', 'conversiones', 'actores']);
   if (c.formato !== 'testigo-actores/1') falla(donde, 'formato', c.formato, 'debe decir "testigo-actores/1"');
   const conversiones = new Map<string, number>();
   lista(c, 'conversiones', donde, 1000).forEach((v, i) => {
     const sitio = `${donde}, conversión ${i + 1}`;
     const o = objeto(v, sitio, ['de', 'a', 'maximoPorMil']);
-    const par = `${identificador(o, 'de', sitio)} ${identificador(o, 'a', sitio)}`;
+    const par = `${comparable(producto(o, 'de', sitio))}\n${comparable(producto(o, 'a', sitio))}`;
     if (conversiones.has(par)) falla(sitio, 'de', o.de, 'esa conversión ya está declarada');
     conversiones.set(par, entero(o, 'maximoPorMil', sitio, 1, 1000));
   });
+  const sueltos = c.productos === undefined ? [] : lista(c, 'productos', donde, 1000);
+  const productos = new Set([
+    ...sueltos.map((v) => comparable(producto({ productos: v }, 'productos', donde))),
+    ...[...conversiones.keys()].flatMap((par) => par.split('\n')),
+  ]);
   const actores = new Map<string, Actor>();
   const duenos = new Map<string, string>();
   lista(c, 'actores', donde, 1000).forEach((v, i) => {
@@ -191,7 +206,7 @@ export function leerReceptor(entrada: string | Uint8Array): Receptor {
     });
     actores.set(id, { id, claves, ...(o.nombre !== undefined && { nombre: libre(o, 'nombre', sitio) }) });
   });
-  return { toleranciaPorMil: entero(c, 'toleranciaPorMil', donde, 0, 100), conversiones, actores };
+  return { toleranciaPorMil: entero(c, 'toleranciaPorMil', donde, 0, 100), conversiones, productos, actores };
 }
 
 /** Lee la raíz que se guardó la vez anterior. */

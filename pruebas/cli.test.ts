@@ -29,7 +29,7 @@ describe('testigo por línea de comandos', () => {
     expect(testigo('firmar', en('h.json'), '--clave', en('finca-a.clave')).status).toBe(0);
     writeFileSync(
       en('actores.json'),
-      JSON.stringify({ formato: 'testigo-actores/1', toleranciaPorMil: 5, conversiones: [], actores: [{ id: 'finca-a', claves: [{ publica, desde: '2026-01-01T00:00:00Z' }] }] }),
+      JSON.stringify({ formato: 'testigo-actores/1', toleranciaPorMil: 5, productos: ['cacao'], conversiones: [], actores: [{ id: 'finca-a', claves: [{ publica, desde: '2026-01-01T00:00:00Z' }] }] }),
     );
     const primera = testigo('verificar', en('h.json'), '--actores', en('actores.json'), '--guardar-raiz', en('raiz.json'));
     expect(primera.stdout).toMatch(/^ACEPTAR · 1 eventos/);
