@@ -245,8 +245,8 @@ function Cielo() {
       {Array.from({ length: 70 }, (_, i) => (
         <circle key={i} className="estrella" cx={(i * 137.5) % 800} cy={(i * 83.7) % 330} r={i % 9 === 0 ? 1.6 : 0.8} opacity={0.2 + ((i * 7) % 10) / 16} />
       ))}
-      <path className="cerro lejos" d="M0 410L90 330L150 372L260 270L340 356L430 312L520 380L640 262L730 350L800 318V600H0Z" />
-      <path className="cerro medio" d="M0 470L120 396L210 452L330 388L450 470L560 410L690 462L800 398V600H0Z" />
+      <path className="cerro lejos" d="M0 410C40 390 62 334 94 332S130 372 156 370S226 272 264 270S312 352 344 354S404 310 434 312S490 380 522 378S606 264 644 262S700 348 732 348S780 322 800 318V600H0Z" />
+      <path className="cerro medio" d="M0 470C50 450 80 398 122 396S180 452 214 452S292 388 332 388S412 470 452 470S522 410 562 410S650 462 692 462S770 420 800 398V600H0Z" />
       <path className="cerro cerca" d="M0 540C120 488 230 560 380 524S640 500 800 536V600H0Z" />
     </svg>
   );
