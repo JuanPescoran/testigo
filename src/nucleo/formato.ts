@@ -69,8 +69,8 @@ const identificador = (c: Campos, campo: string, donde: string): string =>
 
 function libre(c: Campos, campo: string, donde: string): string {
   const v = c[campo];
-  if (typeof v !== 'string' || v.trim() === '' || v.length > 500 || /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u.test(v)) {
-    falla(donde, campo, v, 'escribe de 1 a 500 caracteres, sin saltos de línea ni caracteres invisibles');
+  if (typeof v !== 'string' || !/[\p{L}\p{N}]/u.test(v) || v.length > 500 || /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}\p{Default_Ignorable_Code_Point}]/u.test(v)) {
+    falla(donde, campo, v, 'escribe de 1 a 500 caracteres con letras o números, sin saltos de línea ni caracteres invisibles');
   }
   return v;
 }

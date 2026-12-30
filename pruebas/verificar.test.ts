@@ -150,9 +150,16 @@ describe('entradas malas', () => {
     ['un tipo inventado', { tipo: 'REGALO' }, /tipo/],
     ['una firma en mayúsculas', { firma: 'A'.repeat(128) }, /firma/],
     ['sin firma', { firma: undefined }, /no tiene firma/],
+    ['un producto en blanco con letras invisibles', { producto: '\u3164\u3164' }, /producto/],
   ])('rechaza %s', (_, cambio, motivo) => {
     const informe = verificar({ historial: historialDe([{ ...bueno(), ...cambio } as never]), actores: receptor(), ahora: AHORA });
     expect(informe.hallazgos[0]).toMatchObject({ regla: 'formato', posicion: 0, dato: expect.stringMatching(motivo) });
+  });
+
+  it.each(['\u3164\u3164', '\u2800\u2800', '...', 'ok\u115f'])('rechaza un motivo que no se lee: %j', (motivo) => {
+    const correccion = firmar({ tipo: 'CORRECCION', corrige: 'e1', motivo, salidas: [{ lote: 'A', gramos: 1 }] }, 1);
+    const informe = verificar({ historial: historialDe([bueno(), correccion]), actores: receptor(), ahora: AHORA });
+    expect(informe.hallazgos[0]).toMatchObject({ regla: 'formato', dato: expect.stringMatching(/motivo/) });
   });
 
   it('un historial vacío no se acepta', () => {
