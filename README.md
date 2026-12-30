@@ -103,6 +103,7 @@ python pruebas/navegador/recorrido.py
 - La primera vez que recibes a alguien no hay raíz con qué comparar: un historial recortado o reescrito entero pasa.
 - Una raíz guardada de cero eventos no sirve de referencia y se avisa.
 - Sin una raíz guardada no se nota que quitaron los últimos eventos.
+- El campo `nota` de un historial no va firmado: cualquiera pudo cambiarlo. Por eso ni la página ni la línea de comandos lo muestran.
 - Quien lleva el historial puede mostrar uno distinto a cada persona. Solo se nota si comparan raíces.
 - Cualquier actor de tu archivo puede firmar cualquier tipo de evento y usar lotes que creó otro.
 - Quien roba una clave puede firmar con fecha antigua. Al cambiar de clave, pon `hasta` en la anterior y compara con tu raíz guardada.
