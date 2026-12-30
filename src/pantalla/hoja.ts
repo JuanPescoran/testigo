@@ -1,11 +1,10 @@
-export type Tono = 'bien' | 'AVISO' | 'REVISAR' | 'RECHAZAR' | 'apagada';
+export type Tono = 'bien' | 'AVISO' | 'REVISAR' | 'RECHAZAR';
 
 const TONOS: Record<Tono, [number, number, number]> = {
   bien: [112, 214, 96],
   AVISO: [96, 204, 150],
   REVISAR: [244, 160, 62],
   RECHAZAR: [236, 82, 66],
-  apagada: [54, 98, 76],
 };
 
 const hechas = new Map<Tono, string>();

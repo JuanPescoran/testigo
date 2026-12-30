@@ -16,6 +16,13 @@
 | Se guarda el excedente de peso entre recepciones | Varios tramos dentro de la tolerancia suman peso de la nada | Mirar cada recepción sola |
 | La CLI corre TypeScript directo en Node 22.18 | Una pieza menos | `tsx` o un paso de compilación |
 | Vite, React, Vitest, fast-check, TypeScript | Estructura común del proyecto; React solo en la pantalla | — |
+| La página revisa en un Web Worker, con avance y cancelar | 10 000 firmas tardan varios segundos y la pantalla se congelaría | Revisar en el hilo de la pantalla |
+| El núcleo acepta `avance(hechos, total)` | Para mostrar cuánto falta sin que el núcleo sepa de la pantalla | Una barra que no mide nada |
+| La raíz se dibuja arriba, como un ojo que se abre si todo pasa | El veredicto se ve sin leer (propuesta de Claude) | Raíz abajo, como un árbol real |
+| Las hojas se calculan en un lienzo | Relieve y brillo sin imágenes ni dependencias (propuesta de Claude) | SVG con degradado; Blender |
+| `@fontsource-variable/bricolage-grotesque` | La letra va dentro del repositorio, licencia OFL | Letra desde internet |
+| Política de contenido solo en la compilación | El servidor de desarrollo necesita scripts en línea | Permitir `unsafe-inline` |
+| El recorrido del navegador es un script de Python fuera de CI | Evita sumar un navegador a las dependencias y a CI | `@playwright/test` |
 
 ## Formatos
 

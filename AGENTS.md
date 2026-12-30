@@ -10,10 +10,12 @@ Autonomía: 1
 - Pruebas: `npm run pruebas`
 - Compilar la página: `npm run compilar`
 - Rehacer los ejemplos: `npm run ejemplos`
+- Recorrido en navegador (fuera de CI): `python pruebas/navegador/recorrido.py`, después de compilar
 
 ## Mapa
 - `src/nucleo/` puro; se entra por `indice.ts`. `reglas.ts` es el negocio.
-- `src/cli.ts` la línea de comandos. `src/pantalla/` la página.
+- `src/cli.ts` la línea de comandos.
+- `src/pantalla/` la página: `App.tsx`, `Arbol.tsx`, `trabajador.ts` (revisa fuera de la pantalla).
 - `scripts/ejemplos.ts` genera `ejemplos/`; no se editan a mano.
 - `pruebas/` Vitest y fast-check. `docs/` decisiones y EPCIS.
 
@@ -23,3 +25,4 @@ Autonomía: 1
 - Un dato ajeno se muestra con `limpio()`.
 - Español, sin ñ ni tildes en identificadores. Sin dependencias sin anotarlas en `docs/decisiones.md`.
 - No se suben archivos `.clave`.
+- La página no llama a internet ni pinta datos de un archivo como HTML.

@@ -208,6 +208,7 @@ export function App() {
                 prueba={prueba}
                 ocupado={avance !== null}
                 cerrar={() => elegir(null)}
+                volver={() => { if (prueba) mostrar(prueba.antes); probar(null); }}
                 cambiar={(campo, linea, delta) => {
                   const datos = cambiarGramos(actual.pedido.historial!.datos, elegida, campo, linea, delta);
                   revisar({ ...actual.pedido, historial: { ...actual.pedido.historial!, datos } }, actual.ejemplo, { antes: prueba?.antes ?? actual, posicion: elegida });
@@ -288,10 +289,11 @@ type PropsFicha = {
   prueba: Prueba | null;
   ocupado: boolean;
   cerrar: () => void;
+  volver: () => void;
   cambiar: (campo: 'entradas' | 'salidas', linea: number, delta: number) => void;
 };
 
-function Ficha({ actual, posicion, prueba, ocupado, cerrar, cambiar }: PropsFicha) {
+function Ficha({ actual, posicion, prueba, ocupado, cerrar, volver, cambiar }: PropsFicha) {
   const { informe } = actual;
   const e = informe.eventos[posicion]!;
   const caja = useRef<HTMLElement>(null);
@@ -304,6 +306,12 @@ function Ficha({ actual, posicion, prueba, ocupado, cerrar, cambiar }: PropsFich
         <h2>{posicion + 1}. {NOMBRE[e.tipo]}</h2>
         <button type="button" className="boton chico" onClick={cerrar}>Cerrar</button>
       </div>
+      {prueba && (
+        <div className={`ensayo ${informe.resultado}`}>
+          <p className="veredicto"><strong>{informe.resultado}</strong> Cambiaste 1 g. Tu archivo no se tocó</p>
+          <button type="button" className="boton chico" onClick={volver}>Volver al original</button>
+        </div>
+      )}
       <p className="quien">{e.actor} · {fecha(e)}{e.producto ? ` · ${e.producto}` : ''}{e.corrige ? ` · corrige ${e.corrige}: ${e.motivo}` : ''}</p>
       {(['entradas', 'salidas'] as const).flatMap((campo) =>
         e[campo].slice(0, 6).map((c, linea) => (
