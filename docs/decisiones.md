@@ -35,3 +35,9 @@
 - Se firma el texto canónico del evento sin `firma`: claves ordenadas, sin espacios, UTF-8.
 - La hoja del árbol es el texto canónico del evento con su firma.
 - Archivo de actores y reglas: ver `ejemplos/actores.json`.
+
+## Por qué se cerró
+
+La regla se escribió antes de medir: acertar 1.5 veces lo que ya se puede hacer gratis, o fallar un tercio menos, y que no exista ya. Se midió contra una hoja de cálculo con sumas por lote: de 600 errores de anotación plantados, Testigo atrapó 516 y la hoja 515. Además, ya hay herramientas abiertas y gratis para esto, como INATrace.
+
+Seis tipos de error, 100 de cada uno: un dígito mal, un cero de más, un día mal, un evento que falta, uno repetido y un lote confundido. Lo que Testigo sí agrega, notar una historia reescrita después de verla, no figura como motivo propio en los rechazos publicados del café peruano. Una sola corrida.
