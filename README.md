@@ -2,6 +2,8 @@
 
 [![CI](https://github.com/JuanPescoran/testigo/actions/workflows/ci.yml/badge.svg)](https://github.com/JuanPescoran/testigo/actions/workflows/ci.yml)
 
+> **Cerrado el 31 de diciembre de 2026.** Se midió contra una hoja de cálculo con sumas por lote: de 600 errores de anotación plantados, Testigo atrapó 516 y la hoja 515. Además, ya hay herramientas abiertas y gratis para esto, como INATrace. El código queda como referencia; [el detalle](docs/decisiones.md#por-qué-se-cerró).
+
 Testigo revisa el historial de un lote (café, cacao, palta) y dice qué evento falla y por qué, para el acopiador o exportador pequeño que tiene que aceptarlo o rechazarlo. El archivo se revisa en tu equipo y no se sube a ningún lado.
 
 ![Testigo con un lote en regla: la luz sube de cinco hojas hasta un ojo abierto](docs/captura.png)
